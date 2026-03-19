@@ -1,0 +1,3354 @@
+[
+  {
+    "id": 801,
+    "uid": "PY-0801",
+    "title": "Soma de coluna CSV #801",
+    "category": "heranca",
+    "difficulty": "especialista",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma string CSV simples e some os valores da coluna numerica indicada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "nome,valor\\nA,10\\nB,7",
+        "valor"
+      ]
+    ],
+    "output_examples": [
+      17.0
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0801(csv_texto, coluna):",
+    "solution": "def resolver_0801(csv_texto, coluna):\n    linhas = [ln for ln in csv_texto.strip().split('\\n') if ln]\n    cab = linhas[0].split(',')\n    idx = cab.index(coluna)\n    total = 0\n    for ln in linhas[1:]:\n        partes = ln.split(',')\n        total += float(partes[idx])\n    return total\n",
+    "explanation": "Parsing manual sem biblioteca externa. Complexidade O(n*m) para n linhas e m colunas.",
+    "test_cases": [
+      {
+        "input": [
+          "nome,valor\\nA,10\\nB,7",
+          "valor"
+        ],
+        "expected_output": 17.0
+      },
+      {
+        "input": [
+          "x,y\\n1,2\\n3,4",
+          "y"
+        ],
+        "expected_output": 6.0
+      },
+      {
+        "input": [
+          "item,preco\\nP1,2.5\\nP2,1.5",
+          "preco"
+        ],
+        "expected_output": 4.0
+      }
+    ]
+  },
+  {
+    "id": 802,
+    "uid": "PY-0802",
+    "title": "Carteira de transacoes #802",
+    "category": "encapsulamento",
+    "difficulty": "avancado",
+    "challenge_type": "prever saida do codigo",
+    "description": "Implemente uma funcao que recebe lista de transacoes (+/-) e retorna saldo final usando classe interna Carteira.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          10,
+          -3,
+          5,
+          -2
+        ]
+      ]
+    ],
+    "output_examples": [
+      10
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0802(transacoes):",
+    "solution": "def resolver_0802(transacoes):\n    class Carteira:\n        def __init__(self):\n            self._saldo = 0\n        def aplicar(self, valor):\n            self._saldo += valor\n        @property\n        def saldo(self):\n            return self._saldo\n    c = Carteira()\n    for t in transacoes:\n        c.aplicar(t)\n    return c.saldo\n",
+    "explanation": "Exercicio de encapsulamento com atributo protegido por property.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            10,
+            -3,
+            5,
+            -2
+          ]
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -10
+          ]
+        ],
+        "expected_output": 40
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 803,
+    "uid": "PY-0803",
+    "title": "Ordenar pares primeiro #803",
+    "category": "polimorfismo",
+    "difficulty": "avancado",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Retorne uma nova lista com numeros pares em ordem crescente seguidos dos impares em ordem crescente.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          5,
+          2,
+          7,
+          4,
+          3
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        2,
+        4,
+        3,
+        5,
+        7
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0803(valores):",
+    "solution": "def resolver_0803(valores):\n    pares = sorted(v for v in valores if v % 2 == 0)\n    impares = sorted(v for v in valores if v % 2 != 0)\n    return pares + impares\n",
+    "explanation": "Separacao em duas listas + ordenacao independente.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            5,
+            2,
+            7,
+            4,
+            3
+          ]
+        ],
+        "expected_output": [
+          2,
+          4,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            4
+          ]
+        ],
+        "expected_output": [
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            3
+          ]
+        ],
+        "expected_output": [
+          1,
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": 804,
+    "uid": "PY-0804",
+    "title": "Frequencia de palavras #804",
+    "category": "otimizacao de algoritmos",
+    "difficulty": "iniciante",
+    "challenge_type": "resolver problema logico",
+    "description": "Conte quantas vezes cada palavra aparece e retorne dicionario com chaves em minusculo.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python python dados"
+      ]
+    ],
+    "output_examples": [
+      {
+        "python": 2,
+        "dados": 1
+      }
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0804(texto):",
+    "solution": "def resolver_0804(texto):\n    freq = {}\n    for w in texto.split():\n        k = w.lower()\n        freq[k] = freq.get(k, 0) + 1\n    return freq\n",
+    "explanation": "Uso de dict.get para atualizacao em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python python dados"
+        ],
+        "expected_output": {
+          "python": 2,
+          "dados": 1
+        }
+      },
+      {
+        "input": [
+          "a a b"
+        ],
+        "expected_output": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected_output": {}
+      }
+    ]
+  },
+  {
+    "id": 805,
+    "uid": "PY-0805",
+    "title": "Soma controlada #805",
+    "category": "grandes conjuntos de dados",
+    "difficulty": "especialista",
+    "challenge_type": "escrever funcao",
+    "description": "Implemente uma funcao que recebe dois inteiros e retorna a soma. Use validacao minima para garantir que a entrada e numerica.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        2,
+        7
+      ],
+      [
+        10,
+        5
+      ]
+    ],
+    "output_examples": [
+      9,
+      15
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0805(a, b):",
+    "solution": "def resolver_0805(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('entrada invalida')\n    return a + b\n",
+    "explanation": "A solucao aplica validacao de tipo e retorna a soma em O(1).",
+    "test_cases": [
+      {
+        "input": [
+          2,
+          7
+        ],
+        "expected_output": 9
+      },
+      {
+        "input": [
+          10,
+          5
+        ],
+        "expected_output": 15
+      },
+      {
+        "input": [
+          -2,
+          8
+        ],
+        "expected_output": 6
+      }
+    ]
+  },
+  {
+    "id": 806,
+    "uid": "PY-0806",
+    "title": "Contar vogais #806",
+    "category": "logica complexa",
+    "difficulty": "iniciante",
+    "challenge_type": "completar codigo",
+    "description": "Crie uma funcao que conte vogais (a,e,i,o,u) em uma string, ignorando maiusculas/minusculas.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python"
+      ],
+      [
+        "Educacao"
+      ]
+    ],
+    "output_examples": [
+      1,
+      4
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0806(texto):",
+    "solution": "def resolver_0806(texto):\n    vogais = set('aeiouAEIOU')\n    return sum(1 for ch in texto if ch in vogais)\n",
+    "explanation": "Usa comprehension para percorrer a string em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python"
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          "Educacao"
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          "xyz"
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 807,
+    "uid": "PY-0807",
+    "title": "Multiplos em lista #807",
+    "category": "logica de programacao",
+    "difficulty": "intermediario",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma lista de inteiros e um divisor k. Retorne quantos elementos sao multiplos de k.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        4
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0807(valores, k):",
+    "solution": "def resolver_0807(valores, k):\n    if k == 0:\n        raise ValueError('k nao pode ser zero')\n    return sum(1 for v in valores if v % k == 0)\n",
+    "explanation": "Varre a lista uma vez, custo O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          4
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            25,
+            40
+          ],
+          5
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            11,
+            13
+          ],
+          2
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 808,
+    "uid": "PY-0808",
+    "title": "Remover duplicados preservando ordem #808",
+    "category": "variaveis",
+    "difficulty": "especialista",
+    "challenge_type": "prever saida do codigo",
+    "description": "Dada uma lista, remova duplicados mantendo a primeira ocorrencia de cada elemento.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          2,
+          3,
+          1,
+          4
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0808(valores):",
+    "solution": "def resolver_0808(valores):\n    vistos = set()\n    saida = []\n    for v in valores:\n        if v not in vistos:\n            vistos.add(v)\n            saida.append(v)\n    return saida\n",
+    "explanation": "Set para rastrear vistos e lista para manter ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected_output": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ]
+        ],
+        "expected_output": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": []
+      }
+    ]
+  },
+  {
+    "id": 809,
+    "uid": "PY-0809",
+    "title": "Busca binaria indice #809",
+    "category": "operadores",
+    "difficulty": "especialista",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Implemente busca binaria em lista ordenada e retorne o indice do alvo ou -1 se nao existir.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        7
+      ]
+    ],
+    "output_examples": [
+      3
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0809(valores, alvo):",
+    "solution": "def resolver_0809(valores, alvo):\n    ini, fim = 0, len(valores) - 1\n    while ini <= fim:\n        meio = (ini + fim) // 2\n        if valores[meio] == alvo:\n            return meio\n        if valores[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1\n",
+    "explanation": "Busca binaria divide o espaco pela metade, O(log n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          7
+        ],
+        "expected_output": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          5
+        ],
+        "expected_output": -1
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          10
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 810,
+    "uid": "PY-0810",
+    "title": "MDC euclidiano #810",
+    "category": "condicionais",
+    "difficulty": "especialista",
+    "challenge_type": "resolver problema logico",
+    "description": "Implemente o algoritmo de Euclides para retornar o maximo divisor comum entre dois inteiros positivos.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        18,
+        29
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0810(a, b):",
+    "solution": "def resolver_0810(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\n",
+    "explanation": "O algoritmo de Euclides reduz o problema usando resto, eficiente em O(log min(a,b)).",
+    "test_cases": [
+      {
+        "input": [
+          18,
+          29
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          54,
+          24
+        ],
+        "expected_output": 6
+      },
+      {
+        "input": [
+          7,
+          13
+        ],
+        "expected_output": 1
+      }
+    ]
+  },
+  {
+    "id": 811,
+    "uid": "PY-0811",
+    "title": "Fibonacci n-esimo #811",
+    "category": "loops",
+    "difficulty": "intermediario",
+    "challenge_type": "escrever funcao",
+    "description": "Retorne o n-esimo numero de Fibonacci considerando F(0)=0 e F(1)=1.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        7
+      ]
+    ],
+    "output_examples": [
+      13
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0811(n):",
+    "solution": "def resolver_0811(n):\n    if n < 0:\n        raise ValueError('n deve ser >= 0')\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "explanation": "Implementacao iterativa evita custo exponencial da recursao pura.",
+    "test_cases": [
+      {
+        "input": [
+          0
+        ],
+        "expected_output": 0
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          7
+        ],
+        "expected_output": 13
+      }
+    ]
+  },
+  {
+    "id": 812,
+    "uid": "PY-0812",
+    "title": "Balanceamento de parenteses #812",
+    "category": "controle de fluxo avancado",
+    "difficulty": "avancado",
+    "challenge_type": "completar codigo",
+    "description": "Dada uma string com parenteses, colchetes e chaves, retorne True se estiver balanceada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "([]){}"
+      ],
+      [
+        "([)]"
+      ]
+    ],
+    "output_examples": [
+      true,
+      false
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0812(texto):",
+    "solution": "def resolver_0812(texto):\n    pares = {')': '(', ']': '[', '}': '{'}\n    pilha = []\n    for ch in texto:\n        if ch in '([{':\n            pilha.append(ch)\n        elif ch in pares:\n            if not pilha or pilha[-1] != pares[ch]:\n                return False\n            pilha.pop()\n    return not pilha\n",
+    "explanation": "A pilha modela a abertura/fechamento em ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "([]){}"
+        ],
+        "expected_output": true
+      },
+      {
+        "input": [
+          "([)]"
+        ],
+        "expected_output": false
+      },
+      {
+        "input": [
+          "((()))"
+        ],
+        "expected_output": true
+      }
+    ]
+  },
+  {
+    "id": 813,
+    "uid": "PY-0813",
+    "title": "Soma de coluna CSV #813",
+    "category": "listas",
+    "difficulty": "avancado",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma string CSV simples e some os valores da coluna numerica indicada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "nome,valor\\nA,10\\nB,7",
+        "valor"
+      ]
+    ],
+    "output_examples": [
+      17.0
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0813(csv_texto, coluna):",
+    "solution": "def resolver_0813(csv_texto, coluna):\n    linhas = [ln for ln in csv_texto.strip().split('\\n') if ln]\n    cab = linhas[0].split(',')\n    idx = cab.index(coluna)\n    total = 0\n    for ln in linhas[1:]:\n        partes = ln.split(',')\n        total += float(partes[idx])\n    return total\n",
+    "explanation": "Parsing manual sem biblioteca externa. Complexidade O(n*m) para n linhas e m colunas.",
+    "test_cases": [
+      {
+        "input": [
+          "nome,valor\\nA,10\\nB,7",
+          "valor"
+        ],
+        "expected_output": 17.0
+      },
+      {
+        "input": [
+          "x,y\\n1,2\\n3,4",
+          "y"
+        ],
+        "expected_output": 6.0
+      },
+      {
+        "input": [
+          "item,preco\\nP1,2.5\\nP2,1.5",
+          "preco"
+        ],
+        "expected_output": 4.0
+      }
+    ]
+  },
+  {
+    "id": 814,
+    "uid": "PY-0814",
+    "title": "Carteira de transacoes #814",
+    "category": "tuplas",
+    "difficulty": "avancado",
+    "challenge_type": "prever saida do codigo",
+    "description": "Implemente uma funcao que recebe lista de transacoes (+/-) e retorna saldo final usando classe interna Carteira.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          10,
+          -3,
+          5,
+          -2
+        ]
+      ]
+    ],
+    "output_examples": [
+      10
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0814(transacoes):",
+    "solution": "def resolver_0814(transacoes):\n    class Carteira:\n        def __init__(self):\n            self._saldo = 0\n        def aplicar(self, valor):\n            self._saldo += valor\n        @property\n        def saldo(self):\n            return self._saldo\n    c = Carteira()\n    for t in transacoes:\n        c.aplicar(t)\n    return c.saldo\n",
+    "explanation": "Exercicio de encapsulamento com atributo protegido por property.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            10,
+            -3,
+            5,
+            -2
+          ]
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -10
+          ]
+        ],
+        "expected_output": 40
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 815,
+    "uid": "PY-0815",
+    "title": "Ordenar pares primeiro #815",
+    "category": "dicionarios",
+    "difficulty": "especialista",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Retorne uma nova lista com numeros pares em ordem crescente seguidos dos impares em ordem crescente.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          5,
+          2,
+          7,
+          4,
+          3
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        2,
+        4,
+        3,
+        5,
+        7
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0815(valores):",
+    "solution": "def resolver_0815(valores):\n    pares = sorted(v for v in valores if v % 2 == 0)\n    impares = sorted(v for v in valores if v % 2 != 0)\n    return pares + impares\n",
+    "explanation": "Separacao em duas listas + ordenacao independente.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            5,
+            2,
+            7,
+            4,
+            3
+          ]
+        ],
+        "expected_output": [
+          2,
+          4,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            4
+          ]
+        ],
+        "expected_output": [
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            3
+          ]
+        ],
+        "expected_output": [
+          1,
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": 816,
+    "uid": "PY-0816",
+    "title": "Frequencia de palavras #816",
+    "category": "conjuntos",
+    "difficulty": "intermediario",
+    "challenge_type": "resolver problema logico",
+    "description": "Conte quantas vezes cada palavra aparece e retorne dicionario com chaves em minusculo.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python python dados"
+      ]
+    ],
+    "output_examples": [
+      {
+        "python": 2,
+        "dados": 1
+      }
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0816(texto):",
+    "solution": "def resolver_0816(texto):\n    freq = {}\n    for w in texto.split():\n        k = w.lower()\n        freq[k] = freq.get(k, 0) + 1\n    return freq\n",
+    "explanation": "Uso de dict.get para atualizacao em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python python dados"
+        ],
+        "expected_output": {
+          "python": 2,
+          "dados": 1
+        }
+      },
+      {
+        "input": [
+          "a a b"
+        ],
+        "expected_output": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected_output": {}
+      }
+    ]
+  },
+  {
+    "id": 817,
+    "uid": "PY-0817",
+    "title": "Soma controlada #817",
+    "category": "strings",
+    "difficulty": "iniciante",
+    "challenge_type": "escrever funcao",
+    "description": "Implemente uma funcao que recebe dois inteiros e retorna a soma. Use validacao minima para garantir que a entrada e numerica.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        7,
+        10
+      ],
+      [
+        10,
+        5
+      ]
+    ],
+    "output_examples": [
+      17,
+      15
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0817(a, b):",
+    "solution": "def resolver_0817(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('entrada invalida')\n    return a + b\n",
+    "explanation": "A solucao aplica validacao de tipo e retorna a soma em O(1).",
+    "test_cases": [
+      {
+        "input": [
+          7,
+          10
+        ],
+        "expected_output": 17
+      },
+      {
+        "input": [
+          10,
+          5
+        ],
+        "expected_output": 15
+      },
+      {
+        "input": [
+          -2,
+          8
+        ],
+        "expected_output": 6
+      }
+    ]
+  },
+  {
+    "id": 818,
+    "uid": "PY-0818",
+    "title": "Contar vogais #818",
+    "category": "arquivos",
+    "difficulty": "avancado",
+    "challenge_type": "completar codigo",
+    "description": "Crie uma funcao que conte vogais (a,e,i,o,u) em uma string, ignorando maiusculas/minusculas.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python"
+      ],
+      [
+        "Educacao"
+      ]
+    ],
+    "output_examples": [
+      1,
+      4
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0818(texto):",
+    "solution": "def resolver_0818(texto):\n    vogais = set('aeiouAEIOU')\n    return sum(1 for ch in texto if ch in vogais)\n",
+    "explanation": "Usa comprehension para percorrer a string em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python"
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          "Educacao"
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          "xyz"
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 819,
+    "uid": "PY-0819",
+    "title": "Multiplos em lista #819",
+    "category": "parsing de dados",
+    "difficulty": "avancado",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma lista de inteiros e um divisor k. Retorne quantos elementos sao multiplos de k.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        6
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0819(valores, k):",
+    "solution": "def resolver_0819(valores, k):\n    if k == 0:\n        raise ValueError('k nao pode ser zero')\n    return sum(1 for v in valores if v % k == 0)\n",
+    "explanation": "Varre a lista uma vez, custo O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          6
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            25,
+            40
+          ],
+          5
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            11,
+            13
+          ],
+          2
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 820,
+    "uid": "PY-0820",
+    "title": "Remover duplicados preservando ordem #820",
+    "category": "busca",
+    "difficulty": "iniciante",
+    "challenge_type": "prever saida do codigo",
+    "description": "Dada uma lista, remova duplicados mantendo a primeira ocorrencia de cada elemento.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          2,
+          3,
+          1,
+          4
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0820(valores):",
+    "solution": "def resolver_0820(valores):\n    vistos = set()\n    saida = []\n    for v in valores:\n        if v not in vistos:\n            vistos.add(v)\n            saida.append(v)\n    return saida\n",
+    "explanation": "Set para rastrear vistos e lista para manter ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected_output": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ]
+        ],
+        "expected_output": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": []
+      }
+    ]
+  },
+  {
+    "id": 821,
+    "uid": "PY-0821",
+    "title": "Busca binaria indice #821",
+    "category": "ordenacao",
+    "difficulty": "intermediario",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Implemente busca binaria em lista ordenada e retorne o indice do alvo ou -1 se nao existir.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        7
+      ]
+    ],
+    "output_examples": [
+      3
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0821(valores, alvo):",
+    "solution": "def resolver_0821(valores, alvo):\n    ini, fim = 0, len(valores) - 1\n    while ini <= fim:\n        meio = (ini + fim) // 2\n        if valores[meio] == alvo:\n            return meio\n        if valores[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1\n",
+    "explanation": "Busca binaria divide o espaco pela metade, O(log n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          7
+        ],
+        "expected_output": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          5
+        ],
+        "expected_output": -1
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          10
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 822,
+    "uid": "PY-0822",
+    "title": "MDC euclidiano #822",
+    "category": "algoritmos matematicos",
+    "difficulty": "iniciante",
+    "challenge_type": "resolver problema logico",
+    "description": "Implemente o algoritmo de Euclides para retornar o maximo divisor comum entre dois inteiros positivos.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        20,
+        27
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0822(a, b):",
+    "solution": "def resolver_0822(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\n",
+    "explanation": "O algoritmo de Euclides reduz o problema usando resto, eficiente em O(log min(a,b)).",
+    "test_cases": [
+      {
+        "input": [
+          20,
+          27
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          54,
+          24
+        ],
+        "expected_output": 6
+      },
+      {
+        "input": [
+          7,
+          13
+        ],
+        "expected_output": 1
+      }
+    ]
+  },
+  {
+    "id": 823,
+    "uid": "PY-0823",
+    "title": "Fibonacci n-esimo #823",
+    "category": "funcoes",
+    "difficulty": "intermediario",
+    "challenge_type": "escrever funcao",
+    "description": "Retorne o n-esimo numero de Fibonacci considerando F(0)=0 e F(1)=1.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        7
+      ]
+    ],
+    "output_examples": [
+      13
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0823(n):",
+    "solution": "def resolver_0823(n):\n    if n < 0:\n        raise ValueError('n deve ser >= 0')\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "explanation": "Implementacao iterativa evita custo exponencial da recursao pura.",
+    "test_cases": [
+      {
+        "input": [
+          0
+        ],
+        "expected_output": 0
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          7
+        ],
+        "expected_output": 13
+      }
+    ]
+  },
+  {
+    "id": 824,
+    "uid": "PY-0824",
+    "title": "Balanceamento de parenteses #824",
+    "category": "recursao",
+    "difficulty": "intermediario",
+    "challenge_type": "completar codigo",
+    "description": "Dada uma string com parenteses, colchetes e chaves, retorne True se estiver balanceada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "([]){}"
+      ],
+      [
+        "([)]"
+      ]
+    ],
+    "output_examples": [
+      true,
+      false
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0824(texto):",
+    "solution": "def resolver_0824(texto):\n    pares = {')': '(', ']': '[', '}': '{'}\n    pilha = []\n    for ch in texto:\n        if ch in '([{':\n            pilha.append(ch)\n        elif ch in pares:\n            if not pilha or pilha[-1] != pares[ch]:\n                return False\n            pilha.pop()\n    return not pilha\n",
+    "explanation": "A pilha modela a abertura/fechamento em ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "([]){}"
+        ],
+        "expected_output": true
+      },
+      {
+        "input": [
+          "([)]"
+        ],
+        "expected_output": false
+      },
+      {
+        "input": [
+          "((()))"
+        ],
+        "expected_output": true
+      }
+    ]
+  },
+  {
+    "id": 825,
+    "uid": "PY-0825",
+    "title": "Soma de coluna CSV #825",
+    "category": "lambda",
+    "difficulty": "especialista",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma string CSV simples e some os valores da coluna numerica indicada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "nome,valor\\nA,10\\nB,7",
+        "valor"
+      ]
+    ],
+    "output_examples": [
+      17.0
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0825(csv_texto, coluna):",
+    "solution": "def resolver_0825(csv_texto, coluna):\n    linhas = [ln for ln in csv_texto.strip().split('\\n') if ln]\n    cab = linhas[0].split(',')\n    idx = cab.index(coluna)\n    total = 0\n    for ln in linhas[1:]:\n        partes = ln.split(',')\n        total += float(partes[idx])\n    return total\n",
+    "explanation": "Parsing manual sem biblioteca externa. Complexidade O(n*m) para n linhas e m colunas.",
+    "test_cases": [
+      {
+        "input": [
+          "nome,valor\\nA,10\\nB,7",
+          "valor"
+        ],
+        "expected_output": 17.0
+      },
+      {
+        "input": [
+          "x,y\\n1,2\\n3,4",
+          "y"
+        ],
+        "expected_output": 6.0
+      },
+      {
+        "input": [
+          "item,preco\\nP1,2.5\\nP2,1.5",
+          "preco"
+        ],
+        "expected_output": 4.0
+      }
+    ]
+  },
+  {
+    "id": 826,
+    "uid": "PY-0826",
+    "title": "Carteira de transacoes #826",
+    "category": "classes",
+    "difficulty": "intermediario",
+    "challenge_type": "prever saida do codigo",
+    "description": "Implemente uma funcao que recebe lista de transacoes (+/-) e retorna saldo final usando classe interna Carteira.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          10,
+          -3,
+          5,
+          -2
+        ]
+      ]
+    ],
+    "output_examples": [
+      10
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0826(transacoes):",
+    "solution": "def resolver_0826(transacoes):\n    class Carteira:\n        def __init__(self):\n            self._saldo = 0\n        def aplicar(self, valor):\n            self._saldo += valor\n        @property\n        def saldo(self):\n            return self._saldo\n    c = Carteira()\n    for t in transacoes:\n        c.aplicar(t)\n    return c.saldo\n",
+    "explanation": "Exercicio de encapsulamento com atributo protegido por property.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            10,
+            -3,
+            5,
+            -2
+          ]
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -10
+          ]
+        ],
+        "expected_output": 40
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 827,
+    "uid": "PY-0827",
+    "title": "Ordenar pares primeiro #827",
+    "category": "heranca",
+    "difficulty": "intermediario",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Retorne uma nova lista com numeros pares em ordem crescente seguidos dos impares em ordem crescente.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          5,
+          2,
+          7,
+          4,
+          3
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        2,
+        4,
+        3,
+        5,
+        7
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0827(valores):",
+    "solution": "def resolver_0827(valores):\n    pares = sorted(v for v in valores if v % 2 == 0)\n    impares = sorted(v for v in valores if v % 2 != 0)\n    return pares + impares\n",
+    "explanation": "Separacao em duas listas + ordenacao independente.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            5,
+            2,
+            7,
+            4,
+            3
+          ]
+        ],
+        "expected_output": [
+          2,
+          4,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            4
+          ]
+        ],
+        "expected_output": [
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            3
+          ]
+        ],
+        "expected_output": [
+          1,
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": 828,
+    "uid": "PY-0828",
+    "title": "Frequencia de palavras #828",
+    "category": "encapsulamento",
+    "difficulty": "iniciante",
+    "challenge_type": "resolver problema logico",
+    "description": "Conte quantas vezes cada palavra aparece e retorne dicionario com chaves em minusculo.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python python dados"
+      ]
+    ],
+    "output_examples": [
+      {
+        "python": 2,
+        "dados": 1
+      }
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0828(texto):",
+    "solution": "def resolver_0828(texto):\n    freq = {}\n    for w in texto.split():\n        k = w.lower()\n        freq[k] = freq.get(k, 0) + 1\n    return freq\n",
+    "explanation": "Uso de dict.get para atualizacao em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python python dados"
+        ],
+        "expected_output": {
+          "python": 2,
+          "dados": 1
+        }
+      },
+      {
+        "input": [
+          "a a b"
+        ],
+        "expected_output": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected_output": {}
+      }
+    ]
+  },
+  {
+    "id": 829,
+    "uid": "PY-0829",
+    "title": "Soma controlada #829",
+    "category": "polimorfismo",
+    "difficulty": "intermediario",
+    "challenge_type": "escrever funcao",
+    "description": "Implemente uma funcao que recebe dois inteiros e retorna a soma. Use validacao minima para garantir que a entrada e numerica.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        5,
+        4
+      ],
+      [
+        10,
+        5
+      ]
+    ],
+    "output_examples": [
+      9,
+      15
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0829(a, b):",
+    "solution": "def resolver_0829(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('entrada invalida')\n    return a + b\n",
+    "explanation": "A solucao aplica validacao de tipo e retorna a soma em O(1).",
+    "test_cases": [
+      {
+        "input": [
+          5,
+          4
+        ],
+        "expected_output": 9
+      },
+      {
+        "input": [
+          10,
+          5
+        ],
+        "expected_output": 15
+      },
+      {
+        "input": [
+          -2,
+          8
+        ],
+        "expected_output": 6
+      }
+    ]
+  },
+  {
+    "id": 830,
+    "uid": "PY-0830",
+    "title": "Contar vogais #830",
+    "category": "otimizacao de algoritmos",
+    "difficulty": "especialista",
+    "challenge_type": "completar codigo",
+    "description": "Crie uma funcao que conte vogais (a,e,i,o,u) em uma string, ignorando maiusculas/minusculas.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python"
+      ],
+      [
+        "Educacao"
+      ]
+    ],
+    "output_examples": [
+      1,
+      4
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0830(texto):",
+    "solution": "def resolver_0830(texto):\n    vogais = set('aeiouAEIOU')\n    return sum(1 for ch in texto if ch in vogais)\n",
+    "explanation": "Usa comprehension para percorrer a string em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python"
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          "Educacao"
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          "xyz"
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 831,
+    "uid": "PY-0831",
+    "title": "Multiplos em lista #831",
+    "category": "grandes conjuntos de dados",
+    "difficulty": "intermediario",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma lista de inteiros e um divisor k. Retorne quantos elementos sao multiplos de k.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        3
+      ]
+    ],
+    "output_examples": [
+      2
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0831(valores, k):",
+    "solution": "def resolver_0831(valores, k):\n    if k == 0:\n        raise ValueError('k nao pode ser zero')\n    return sum(1 for v in valores if v % k == 0)\n",
+    "explanation": "Varre a lista uma vez, custo O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected_output": 2
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            25,
+            40
+          ],
+          5
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            11,
+            13
+          ],
+          2
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 832,
+    "uid": "PY-0832",
+    "title": "Remover duplicados preservando ordem #832",
+    "category": "logica complexa",
+    "difficulty": "avancado",
+    "challenge_type": "prever saida do codigo",
+    "description": "Dada uma lista, remova duplicados mantendo a primeira ocorrencia de cada elemento.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          2,
+          3,
+          1,
+          4
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0832(valores):",
+    "solution": "def resolver_0832(valores):\n    vistos = set()\n    saida = []\n    for v in valores:\n        if v not in vistos:\n            vistos.add(v)\n            saida.append(v)\n    return saida\n",
+    "explanation": "Set para rastrear vistos e lista para manter ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected_output": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ]
+        ],
+        "expected_output": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": []
+      }
+    ]
+  },
+  {
+    "id": 833,
+    "uid": "PY-0833",
+    "title": "Busca binaria indice #833",
+    "category": "logica de programacao",
+    "difficulty": "especialista",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Implemente busca binaria em lista ordenada e retorne o indice do alvo ou -1 se nao existir.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        7
+      ]
+    ],
+    "output_examples": [
+      3
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0833(valores, alvo):",
+    "solution": "def resolver_0833(valores, alvo):\n    ini, fim = 0, len(valores) - 1\n    while ini <= fim:\n        meio = (ini + fim) // 2\n        if valores[meio] == alvo:\n            return meio\n        if valores[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1\n",
+    "explanation": "Busca binaria divide o espaco pela metade, O(log n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          7
+        ],
+        "expected_output": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          5
+        ],
+        "expected_output": -1
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          10
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 834,
+    "uid": "PY-0834",
+    "title": "MDC euclidiano #834",
+    "category": "variaveis",
+    "difficulty": "intermediario",
+    "challenge_type": "resolver problema logico",
+    "description": "Implemente o algoritmo de Euclides para retornar o maximo divisor comum entre dois inteiros positivos.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        22,
+        25
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0834(a, b):",
+    "solution": "def resolver_0834(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\n",
+    "explanation": "O algoritmo de Euclides reduz o problema usando resto, eficiente em O(log min(a,b)).",
+    "test_cases": [
+      {
+        "input": [
+          22,
+          25
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          54,
+          24
+        ],
+        "expected_output": 6
+      },
+      {
+        "input": [
+          7,
+          13
+        ],
+        "expected_output": 1
+      }
+    ]
+  },
+  {
+    "id": 835,
+    "uid": "PY-0835",
+    "title": "Fibonacci n-esimo #835",
+    "category": "operadores",
+    "difficulty": "iniciante",
+    "challenge_type": "escrever funcao",
+    "description": "Retorne o n-esimo numero de Fibonacci considerando F(0)=0 e F(1)=1.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        7
+      ]
+    ],
+    "output_examples": [
+      13
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0835(n):",
+    "solution": "def resolver_0835(n):\n    if n < 0:\n        raise ValueError('n deve ser >= 0')\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "explanation": "Implementacao iterativa evita custo exponencial da recursao pura.",
+    "test_cases": [
+      {
+        "input": [
+          0
+        ],
+        "expected_output": 0
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          7
+        ],
+        "expected_output": 13
+      }
+    ]
+  },
+  {
+    "id": 836,
+    "uid": "PY-0836",
+    "title": "Balanceamento de parenteses #836",
+    "category": "condicionais",
+    "difficulty": "iniciante",
+    "challenge_type": "completar codigo",
+    "description": "Dada uma string com parenteses, colchetes e chaves, retorne True se estiver balanceada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "([]){}"
+      ],
+      [
+        "([)]"
+      ]
+    ],
+    "output_examples": [
+      true,
+      false
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0836(texto):",
+    "solution": "def resolver_0836(texto):\n    pares = {')': '(', ']': '[', '}': '{'}\n    pilha = []\n    for ch in texto:\n        if ch in '([{':\n            pilha.append(ch)\n        elif ch in pares:\n            if not pilha or pilha[-1] != pares[ch]:\n                return False\n            pilha.pop()\n    return not pilha\n",
+    "explanation": "A pilha modela a abertura/fechamento em ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "([]){}"
+        ],
+        "expected_output": true
+      },
+      {
+        "input": [
+          "([)]"
+        ],
+        "expected_output": false
+      },
+      {
+        "input": [
+          "((()))"
+        ],
+        "expected_output": true
+      }
+    ]
+  },
+  {
+    "id": 837,
+    "uid": "PY-0837",
+    "title": "Soma de coluna CSV #837",
+    "category": "loops",
+    "difficulty": "iniciante",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma string CSV simples e some os valores da coluna numerica indicada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "nome,valor\\nA,10\\nB,7",
+        "valor"
+      ]
+    ],
+    "output_examples": [
+      17.0
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0837(csv_texto, coluna):",
+    "solution": "def resolver_0837(csv_texto, coluna):\n    linhas = [ln for ln in csv_texto.strip().split('\\n') if ln]\n    cab = linhas[0].split(',')\n    idx = cab.index(coluna)\n    total = 0\n    for ln in linhas[1:]:\n        partes = ln.split(',')\n        total += float(partes[idx])\n    return total\n",
+    "explanation": "Parsing manual sem biblioteca externa. Complexidade O(n*m) para n linhas e m colunas.",
+    "test_cases": [
+      {
+        "input": [
+          "nome,valor\\nA,10\\nB,7",
+          "valor"
+        ],
+        "expected_output": 17.0
+      },
+      {
+        "input": [
+          "x,y\\n1,2\\n3,4",
+          "y"
+        ],
+        "expected_output": 6.0
+      },
+      {
+        "input": [
+          "item,preco\\nP1,2.5\\nP2,1.5",
+          "preco"
+        ],
+        "expected_output": 4.0
+      }
+    ]
+  },
+  {
+    "id": 838,
+    "uid": "PY-0838",
+    "title": "Carteira de transacoes #838",
+    "category": "controle de fluxo avancado",
+    "difficulty": "avancado",
+    "challenge_type": "prever saida do codigo",
+    "description": "Implemente uma funcao que recebe lista de transacoes (+/-) e retorna saldo final usando classe interna Carteira.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          10,
+          -3,
+          5,
+          -2
+        ]
+      ]
+    ],
+    "output_examples": [
+      10
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0838(transacoes):",
+    "solution": "def resolver_0838(transacoes):\n    class Carteira:\n        def __init__(self):\n            self._saldo = 0\n        def aplicar(self, valor):\n            self._saldo += valor\n        @property\n        def saldo(self):\n            return self._saldo\n    c = Carteira()\n    for t in transacoes:\n        c.aplicar(t)\n    return c.saldo\n",
+    "explanation": "Exercicio de encapsulamento com atributo protegido por property.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            10,
+            -3,
+            5,
+            -2
+          ]
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -10
+          ]
+        ],
+        "expected_output": 40
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 839,
+    "uid": "PY-0839",
+    "title": "Ordenar pares primeiro #839",
+    "category": "listas",
+    "difficulty": "iniciante",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Retorne uma nova lista com numeros pares em ordem crescente seguidos dos impares em ordem crescente.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          5,
+          2,
+          7,
+          4,
+          3
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        2,
+        4,
+        3,
+        5,
+        7
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0839(valores):",
+    "solution": "def resolver_0839(valores):\n    pares = sorted(v for v in valores if v % 2 == 0)\n    impares = sorted(v for v in valores if v % 2 != 0)\n    return pares + impares\n",
+    "explanation": "Separacao em duas listas + ordenacao independente.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            5,
+            2,
+            7,
+            4,
+            3
+          ]
+        ],
+        "expected_output": [
+          2,
+          4,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            4
+          ]
+        ],
+        "expected_output": [
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            3
+          ]
+        ],
+        "expected_output": [
+          1,
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": 840,
+    "uid": "PY-0840",
+    "title": "Frequencia de palavras #840",
+    "category": "tuplas",
+    "difficulty": "intermediario",
+    "challenge_type": "resolver problema logico",
+    "description": "Conte quantas vezes cada palavra aparece e retorne dicionario com chaves em minusculo.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python python dados"
+      ]
+    ],
+    "output_examples": [
+      {
+        "python": 2,
+        "dados": 1
+      }
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0840(texto):",
+    "solution": "def resolver_0840(texto):\n    freq = {}\n    for w in texto.split():\n        k = w.lower()\n        freq[k] = freq.get(k, 0) + 1\n    return freq\n",
+    "explanation": "Uso de dict.get para atualizacao em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python python dados"
+        ],
+        "expected_output": {
+          "python": 2,
+          "dados": 1
+        }
+      },
+      {
+        "input": [
+          "a a b"
+        ],
+        "expected_output": {
+          "a": 2,
+          "b": 1
+        }
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected_output": {}
+      }
+    ]
+  },
+  {
+    "id": 841,
+    "uid": "PY-0841",
+    "title": "Soma controlada #841",
+    "category": "dicionarios",
+    "difficulty": "intermediario",
+    "challenge_type": "escrever funcao",
+    "description": "Implemente uma funcao que recebe dois inteiros e retorna a soma. Use validacao minima para garantir que a entrada e numerica.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        3,
+        7
+      ],
+      [
+        10,
+        5
+      ]
+    ],
+    "output_examples": [
+      10,
+      15
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0841(a, b):",
+    "solution": "def resolver_0841(a, b):\n    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('entrada invalida')\n    return a + b\n",
+    "explanation": "A solucao aplica validacao de tipo e retorna a soma em O(1).",
+    "test_cases": [
+      {
+        "input": [
+          3,
+          7
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          10,
+          5
+        ],
+        "expected_output": 15
+      },
+      {
+        "input": [
+          -2,
+          8
+        ],
+        "expected_output": 6
+      }
+    ]
+  },
+  {
+    "id": 842,
+    "uid": "PY-0842",
+    "title": "Contar vogais #842",
+    "category": "conjuntos",
+    "difficulty": "iniciante",
+    "challenge_type": "completar codigo",
+    "description": "Crie uma funcao que conte vogais (a,e,i,o,u) em uma string, ignorando maiusculas/minusculas.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "Python"
+      ],
+      [
+        "Educacao"
+      ]
+    ],
+    "output_examples": [
+      1,
+      4
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0842(texto):",
+    "solution": "def resolver_0842(texto):\n    vogais = set('aeiouAEIOU')\n    return sum(1 for ch in texto if ch in vogais)\n",
+    "explanation": "Usa comprehension para percorrer a string em O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "Python"
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          "Educacao"
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          "xyz"
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 843,
+    "uid": "PY-0843",
+    "title": "Multiplos em lista #843",
+    "category": "strings",
+    "difficulty": "avancado",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma lista de inteiros e um divisor k. Retorne quantos elementos sao multiplos de k.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        5
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0843(valores, k):",
+    "solution": "def resolver_0843(valores, k):\n    if k == 0:\n        raise ValueError('k nao pode ser zero')\n    return sum(1 for v in valores if v % k == 0)\n",
+    "explanation": "Varre a lista uma vez, custo O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          5
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            25,
+            40
+          ],
+          5
+        ],
+        "expected_output": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            11,
+            13
+          ],
+          2
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 844,
+    "uid": "PY-0844",
+    "title": "Remover duplicados preservando ordem #844",
+    "category": "arquivos",
+    "difficulty": "especialista",
+    "challenge_type": "prever saida do codigo",
+    "description": "Dada uma lista, remova duplicados mantendo a primeira ocorrencia de cada elemento.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          2,
+          2,
+          3,
+          1,
+          4
+        ]
+      ]
+    ],
+    "output_examples": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^6",
+      "Evite solucoes quadratica O(n^2)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0844(valores):",
+    "solution": "def resolver_0844(valores):\n    vistos = set()\n    saida = []\n    for v in valores:\n        if v not in vistos:\n            vistos.add(v)\n            saida.append(v)\n    return saida\n",
+    "explanation": "Set para rastrear vistos e lista para manter ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1,
+            4
+          ]
+        ],
+        "expected_output": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ]
+        ],
+        "expected_output": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": []
+      }
+    ]
+  },
+  {
+    "id": 845,
+    "uid": "PY-0845",
+    "title": "Busca binaria indice #845",
+    "category": "parsing de dados",
+    "difficulty": "intermediario",
+    "challenge_type": "otimizar algoritmo",
+    "description": "Implemente busca binaria em lista ordenada e retorne o indice do alvo ou -1 se nao existir.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        7
+      ]
+    ],
+    "output_examples": [
+      3
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0845(valores, alvo):",
+    "solution": "def resolver_0845(valores, alvo):\n    ini, fim = 0, len(valores) - 1\n    while ini <= fim:\n        meio = (ini + fim) // 2\n        if valores[meio] == alvo:\n            return meio\n        if valores[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1\n",
+    "explanation": "Busca binaria divide o espaco pela metade, O(log n).",
+    "test_cases": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          7
+        ],
+        "expected_output": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          5
+        ],
+        "expected_output": -1
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          10
+        ],
+        "expected_output": 0
+      }
+    ]
+  },
+  {
+    "id": 846,
+    "uid": "PY-0846",
+    "title": "MDC euclidiano #846",
+    "category": "busca",
+    "difficulty": "intermediario",
+    "challenge_type": "resolver problema logico",
+    "description": "Implemente o algoritmo de Euclides para retornar o maximo divisor comum entre dois inteiros positivos.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        19,
+        30
+      ]
+    ],
+    "output_examples": [
+      1
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0846(a, b):",
+    "solution": "def resolver_0846(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\n",
+    "explanation": "O algoritmo de Euclides reduz o problema usando resto, eficiente em O(log min(a,b)).",
+    "test_cases": [
+      {
+        "input": [
+          19,
+          30
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          54,
+          24
+        ],
+        "expected_output": 6
+      },
+      {
+        "input": [
+          7,
+          13
+        ],
+        "expected_output": 1
+      }
+    ]
+  },
+  {
+    "id": 847,
+    "uid": "PY-0847",
+    "title": "Fibonacci n-esimo #847",
+    "category": "ordenacao",
+    "difficulty": "intermediario",
+    "challenge_type": "escrever funcao",
+    "description": "Retorne o n-esimo numero de Fibonacci considerando F(0)=0 e F(1)=1.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        7
+      ]
+    ],
+    "output_examples": [
+      13
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0847(n):",
+    "solution": "def resolver_0847(n):\n    if n < 0:\n        raise ValueError('n deve ser >= 0')\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n",
+    "explanation": "Implementacao iterativa evita custo exponencial da recursao pura.",
+    "test_cases": [
+      {
+        "input": [
+          0
+        ],
+        "expected_output": 0
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected_output": 1
+      },
+      {
+        "input": [
+          7
+        ],
+        "expected_output": 13
+      }
+    ]
+  },
+  {
+    "id": 848,
+    "uid": "PY-0848",
+    "title": "Balanceamento de parenteses #848",
+    "category": "algoritmos matematicos",
+    "difficulty": "intermediario",
+    "challenge_type": "completar codigo",
+    "description": "Dada uma string com parenteses, colchetes e chaves, retorne True se estiver balanceada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "([]){}"
+      ],
+      [
+        "([)]"
+      ]
+    ],
+    "output_examples": [
+      true,
+      false
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^4",
+      "Tempo esperado: O(n log n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0848(texto):",
+    "solution": "def resolver_0848(texto):\n    pares = {')': '(', ']': '[', '}': '{'}\n    pilha = []\n    for ch in texto:\n        if ch in '([{':\n            pilha.append(ch)\n        elif ch in pares:\n            if not pilha or pilha[-1] != pares[ch]:\n                return False\n            pilha.pop()\n    return not pilha\n",
+    "explanation": "A pilha modela a abertura/fechamento em ordem, O(n).",
+    "test_cases": [
+      {
+        "input": [
+          "([]){}"
+        ],
+        "expected_output": true
+      },
+      {
+        "input": [
+          "([)]"
+        ],
+        "expected_output": false
+      },
+      {
+        "input": [
+          "((()))"
+        ],
+        "expected_output": true
+      }
+    ]
+  },
+  {
+    "id": 849,
+    "uid": "PY-0849",
+    "title": "Soma de coluna CSV #849",
+    "category": "funcoes",
+    "difficulty": "avancado",
+    "challenge_type": "corrigir codigo com erro",
+    "description": "Receba uma string CSV simples e some os valores da coluna numerica indicada.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        "nome,valor\\nA,10\\nB,7",
+        "valor"
+      ]
+    ],
+    "output_examples": [
+      17.0
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 10^5",
+      "Tempo esperado: O(n) ou O(n log n)"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0849(csv_texto, coluna):",
+    "solution": "def resolver_0849(csv_texto, coluna):\n    linhas = [ln for ln in csv_texto.strip().split('\\n') if ln]\n    cab = linhas[0].split(',')\n    idx = cab.index(coluna)\n    total = 0\n    for ln in linhas[1:]:\n        partes = ln.split(',')\n        total += float(partes[idx])\n    return total\n",
+    "explanation": "Parsing manual sem biblioteca externa. Complexidade O(n*m) para n linhas e m colunas.",
+    "test_cases": [
+      {
+        "input": [
+          "nome,valor\\nA,10\\nB,7",
+          "valor"
+        ],
+        "expected_output": 17.0
+      },
+      {
+        "input": [
+          "x,y\\n1,2\\n3,4",
+          "y"
+        ],
+        "expected_output": 6.0
+      },
+      {
+        "input": [
+          "item,preco\\nP1,2.5\\nP2,1.5",
+          "preco"
+        ],
+        "expected_output": 4.0
+      }
+    ]
+  },
+  {
+    "id": 850,
+    "uid": "PY-0850",
+    "title": "Carteira de transacoes #850",
+    "category": "recursao",
+    "difficulty": "iniciante",
+    "challenge_type": "prever saida do codigo",
+    "description": "Implemente uma funcao que recebe lista de transacoes (+/-) e retorna saldo final usando classe interna Carteira.",
+    "rules": [
+      "Nao use bibliotecas externas.",
+      "Mantenha a assinatura solicitada.",
+      "Retorne o resultado em vez de imprimir, salvo quando solicitado no enunciado."
+    ],
+    "input_examples": [
+      [
+        [
+          10,
+          -3,
+          5,
+          -2
+        ]
+      ]
+    ],
+    "output_examples": [
+      10
+    ],
+    "constraints": [
+      "1 <= tamanho da entrada <= 100",
+      "Tempo esperado: O(n) ou melhor"
+    ],
+    "hints": [
+      "Comece com casos simples antes dos casos de borda.",
+      "Escreva testes pequenos para validar sua logica."
+    ],
+    "function_signature": "def resolver_0850(transacoes):",
+    "solution": "def resolver_0850(transacoes):\n    class Carteira:\n        def __init__(self):\n            self._saldo = 0\n        def aplicar(self, valor):\n            self._saldo += valor\n        @property\n        def saldo(self):\n            return self._saldo\n    c = Carteira()\n    for t in transacoes:\n        c.aplicar(t)\n    return c.saldo\n",
+    "explanation": "Exercicio de encapsulamento com atributo protegido por property.",
+    "test_cases": [
+      {
+        "input": [
+          [
+            10,
+            -3,
+            5,
+            -2
+          ]
+        ],
+        "expected_output": 10
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -10
+          ]
+        ],
+        "expected_output": 40
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected_output": 0
+      }
+    ]
+  }
+]

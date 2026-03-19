@@ -1,0 +1,47 @@
+{
+  "total": 1000,
+  "batch_size": 50,
+  "batches": 20,
+  "difficulty_distribution": {
+    "iniciante": 350,
+    "intermediario": 350,
+    "avancado": 200,
+    "especialista": 100
+  },
+  "categories": [
+    "logica de programacao",
+    "variaveis",
+    "operadores",
+    "condicionais",
+    "loops",
+    "controle de fluxo avancado",
+    "listas",
+    "tuplas",
+    "dicionarios",
+    "conjuntos",
+    "strings",
+    "arquivos",
+    "parsing de dados",
+    "busca",
+    "ordenacao",
+    "algoritmos matematicos",
+    "funcoes",
+    "recursao",
+    "lambda",
+    "classes",
+    "heranca",
+    "encapsulamento",
+    "polimorfismo",
+    "otimizacao de algoritmos",
+    "grandes conjuntos de dados",
+    "logica complexa"
+  ],
+  "challenge_types": [
+    "escrever funcao",
+    "completar codigo",
+    "corrigir codigo com erro",
+    "prever saida do codigo",
+    "otimizar algoritmo",
+    "resolver problema logico"
+  ]
+}

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PythonTrainer — Aprenda Python Interativamente</title>
+
+  <!-- Ícones e fontes -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+  <!-- CodeMirror editor -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css" />
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css" />
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<div id="userModal" class="user-modal-overlay hidden">
+  <div class="user-modal-card">
+    <h2><i class="fa fa-user"></i> Bem-vindo ao PythonTrainer</h2>
+    <p>Digite seu nome para salvar seu progresso pessoal.</p>
+    <form id="userForm" class="user-form">
+      <input id="userNameInput" type="text" maxlength="40" placeholder="Seu nome" autocomplete="name" required />
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header class="app-header">
+  <div class="header-brand">
+    <span class="brand-icon">🐍</span>
+    <span class="brand-name">Python<strong>Trainer</strong></span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" data-view="curso" onclick="setView('curso')">
+      <i class="fa fa-book"></i> Curso
+    </button>
+    <button class="nav-btn" data-view="editor" onclick="setView('editor')">
+      <i class="fa fa-code"></i> Editor Livre
+    </button>
+    <button class="nav-btn" data-view="projetos" onclick="setView('projetos')">
+      <i class="fa fa-rocket"></i> Projetos
+    </button>
+    <button class="nav-btn" data-view="banco" onclick="setView('banco')">
+      <i class="fa fa-database"></i> Banco de Desafios
+    </button>
+  </nav>
+  <div class="header-progress" id="headerProgress">
+    <span class="progress-label">Progresso</span>
+    <div class="progress-bar-mini">
+      <div class="progress-fill-mini" id="progressFill"></div>
+    </div>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════ MAIN LAYOUT ═══════════════════════ -->
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-user-panel" id="sidebarUserPanel">
+      <div class="user-avatar"><i class="fa fa-user-graduate"></i></div>
+      <div class="user-meta">
+        <div class="user-name" id="userName">Hélio Júnior</div>
+        <div class="user-level" id="userLevel">Nível 1 • 0 pts</div>
+        <button class="btn-user-switch" onclick="promptUserChange()" title="Trocar usuário">
+          <i class="fa fa-right-left"></i> Trocar
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="modulesNav">
+      <div class="sidebar-title"><i class="fa fa-layer-group"></i> Módulos</div>
+      <div id="moduleList" class="module-list">
+        <!-- Gerado pelo JS -->
+      </div>
+    </div>
+
+    <div class="sidebar-section sidebar-goals" id="sidebarGoals">
+      <div class="sidebar-title"><i class="fa fa-bullseye"></i> Metas</div>
+      <div class="goals-list" id="goalsList">
+        <div class="goal-item">Conclua 1 exercício hoje</div>
+        <div class="goal-item">Ganhe 30 pontos na semana</div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="footer-developer">
+        <p class="dev-name">Hélio Júnior</p>
+        <div class="dev-links">
+          <a href="https://www.linkedin.com/in/heliojunior1218/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn de Hélio Júnior">
+            <svg class="dev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6.94 8.5A1.56 1.56 0 1 1 6.94 5.38a1.56 1.56 0 0 1 0 3.12ZM5.56 9.69h2.77V18H5.56V9.69Zm4.51 0h2.66v1.13h.04c.37-.7 1.28-1.44 2.63-1.44 2.81 0 3.33 1.85 3.33 4.26V18h-2.77v-3.86c0-.92-.02-2.1-1.28-2.1-1.28 0-1.48 1-1.48 2.04V18h-2.77V9.69Z" fill="currentColor"/>
+            </svg>
+          </a>
+          <a href="https://github.com/HelioASjunior" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub de Hélio Júnior">
+            <svg class="dev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 .5C5.65.5.5 5.66.5 12.03c0 5.1 3.3 9.41 7.88 10.94.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.38-3.88-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.71.08-.71 1.16.08 1.76 1.19 1.76 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.78 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.59.24 2.77.12 3.06.73.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.35.78 1.04.78 2.1 0 1.52-.01 2.75-.01 3.12 0 .31.21.68.8.56A11.54 11.54 0 0 0 23.5 12.03C23.5 5.66 18.35.5 12 .5Z" fill="currentColor"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ══ VIEW: HOME ══ -->
+    <div id="viewHome" class="view active">
+      <div class="home-hero">
+        <div class="hero-icon">🐍</div>
+        <h1 class="hero-title">Bem-vindo ao PythonTrainer</h1>
+        <p class="hero-subtitle">Uma plataforma interativa para aprender Python do zero ao avançado, no seu ritmo.</p>
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-card">
+            <span class="stat-number">9</span>
+            <span class="stat-label">Módulos</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" id="statExercises">0</span>
+            <span class="stat-label">Exercícios</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number">4</span>
+            <span class="stat-label">Projetos</span>
+          </div>
+        </div>
+        <button class="btn-primary btn-lg" onclick="startFirstModule()">
+          <i class="fa fa-play"></i> Começar Agora
+        </button>
+      </div>
+
+      <div class="home-modules" id="homeModules"></div>
+
+      <div class="home-daily" id="homeDailyChallenge">
+        <h3><i class="fa fa-calendar-day"></i> Desafio Diário</h3>
+        <div id="dailyChallengeBox" class="daily-box">
+          Carregando desafio diário...
+        </div>
+      </div>
+
+      <div class="home-daily" id="homeRanking">
+        <h3><i class="fa fa-trophy"></i> Ranking</h3>
+        <div id="rankingBox" class="daily-box">Carregando ranking...</div>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: MÓDULO ══ -->
+    <div id="viewModule" class="view">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <span class="bc-link" onclick="setView('curso')">🏠 Início</span>
+        <i class="fa fa-chevron-right bc-sep"></i>
+        <span id="bcModule">Módulo</span>
+      </div>
+
+      <!-- Tabs do módulo -->
+      <div class="module-tabs">
+        <button class="tab-btn active" data-tab="licao" onclick="switchTab('licao')">
+          <i class="fa fa-book-open"></i> Lição
+        </button>
+        <button class="tab-btn" data-tab="exercicios" onclick="switchTab('exercicios')">
+          <i class="fa fa-pencil-alt"></i> Exercícios
+          <span class="badge" id="badgeEx">0</span>
+        </button>
+        <button class="tab-btn" data-tab="desafios" onclick="switchTab('desafios')">
+          <i class="fa fa-fire"></i> Desafios
+          <span class="badge badge-orange" id="badgeCh">0</span>
+        </button>
+      </div>
+
+      <!-- Tab: Lição -->
+      <div id="tabLicao" class="tab-panel active">
+        <div class="lesson-header">
+          <span class="lesson-icon" id="lessonIcon">📖</span>
+          <div>
+            <h2 id="lessonTitle">Título</h2>
+            <p id="lessonDesc" class="lesson-desc"></p>
+          </div>
+        </div>
+        <div class="lesson-content" id="lessonContent"></div>
+        <div class="lesson-example" id="lessonExample">
+          <div class="example-header">
+            <span><i class="fa fa-code"></i> Exemplo de Código</span>
+            <button class="btn-icon" onclick="loadExampleInEditor()" title="Abrir no editor">
+              <i class="fa fa-external-link-alt"></i> Abrir no Editor
+            </button>
+          </div>
+          <div id="exampleCodeWrapper"></div>
+        </div>
+        <div class="lesson-nav">
+          <button class="btn-secondary" id="btnPrevModule" onclick="navigateModule(-1)">
+            <i class="fa fa-arrow-left"></i> Anterior
+          </button>
+          <button class="btn-primary" onclick="switchTab('exercicios')">
+            Praticar <i class="fa fa-arrow-right"></i>
+          </button>
+          <button class="btn-secondary" id="btnNextModule" onclick="navigateModule(1)">
+            Próximo <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab: Exercícios -->
+      <div id="tabExercicios" class="tab-panel">
+        <div id="exerciseList" class="exercise-list"></div>
+      </div>
+
+      <!-- Tab: Desafios -->
+      <div id="tabDesafios" class="tab-panel">
+        <div id="challengeList" class="exercise-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: EXERCÍCIO ATIVO ══ -->
+    <div id="viewExercise" class="view">
+      <div class="breadcrumb">
+        <span class="bc-link" onclick="setView('curso')">🏠 Início</span>
+        <i class="fa fa-chevron-right bc-sep"></i>
+        <span class="bc-link" id="bcExModule" onclick="backToModule()">Módulo</span>
+        <i class="fa fa-chevron-right bc-sep"></i>
+        <span id="bcExTitle">Exercício</span>
+      </div>
+
+      <div class="exercise-layout">
+        <!-- Painel esquerdo: Enunciado -->
+        <div class="exercise-panel">
+          <div class="exercise-header">
+            <span class="exercise-difficulty" id="exDifficulty">fácil</span>
+            <h3 id="exTitle">Título do Exercício</h3>
+          </div>
+          <div class="exercise-description" id="exDescription"></div>
+
+          <!-- Dicas -->
+          <div class="hints-section">
+            <button class="btn-hint" id="btnHint" onclick="getNextHint()">
+              <i class="fa fa-lightbulb"></i> Ver Dica (<span id="hintCount">0</span>)
+            </button>
+            <div id="hintBox" class="hint-box hidden"></div>
+          </div>
+
+          <!-- Feedback -->
+          <div id="feedbackBox" class="feedback-box hidden">
+            <div class="feedback-header" id="feedbackHeader"></div>
+            <div class="feedback-body" id="feedbackBody"></div>
+          </div>
+
+          <!-- Solução (só aparece após 3 tentativas) -->
+          <div id="solutionBox" class="solution-box hidden">
+            <button class="btn-solution" onclick="toggleSolution()">
+              <i class="fa fa-eye"></i> Ver Solução
+            </button>
+            <div id="solutionCode" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- Painel direito: Editor -->
+        <div class="editor-panel">
+          <div class="editor-toolbar">
+            <span class="editor-label"><i class="fa fa-terminal"></i> Editor Python</span>
+            <div class="editor-actions">
+              <button class="btn-icon" onclick="autocompleteEditor(editorExercise)" title="Autocompletar">
+                <i class="fa fa-wand-magic-sparkles"></i>
+              </button>
+              <button class="btn-icon" onclick="formatEditorCode('exercise')" title="Formatar código">
+                <i class="fa fa-align-left"></i>
+              </button>
+              <button class="btn-icon" onclick="clearEditor()" title="Limpar">
+                <i class="fa fa-trash-alt"></i>
+              </button>
+              <button class="btn-icon" onclick="resetStarterCode()" title="Código inicial">
+                <i class="fa fa-undo"></i>
+              </button>
+              <button class="btn-run" onclick="runExerciseCode()">
+                <i class="fa fa-play"></i> Executar
+              </button>
+              <button class="btn-check" onclick="checkSolution()">
+                <i class="fa fa-check"></i> Verificar
+              </button>
+            </div>
+          </div>
+
+          <textarea id="exerciseEditor"></textarea>
+
+          <div class="output-panel">
+            <div class="output-header">
+              <span><i class="fa fa-terminal"></i> Saída</span>
+              <button class="btn-icon-sm" onclick="clearOutput('exerciseOutput')">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+            <div id="exerciseOutput" class="output-content">
+              <span class="output-placeholder">Execute o código para ver a saída aqui...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exercise-footer">
+        <button class="btn-secondary" onclick="backToModule()">
+          <i class="fa fa-arrow-left"></i> Voltar
+        </button>
+        <button class="btn-primary" id="btnNextEx" onclick="nextExercise()" style="display:none">
+          Próximo Exercício <i class="fa fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: EDITOR LIVRE ══ -->
+    <div id="viewEditor" class="view">
+      <div class="editor-free-header">
+        <h2><i class="fa fa-code"></i> Editor Livre de Python</h2>
+        <p>Experimente qualquer código Python aqui. Ideal para testar ideias e explorar a linguagem.</p>
+      </div>
+
+      <div class="editor-free-layout">
+        <div class="editor-free-panel">
+          <div class="editor-toolbar">
+            <span class="editor-label"><i class="fa fa-terminal"></i> Python 3</span>
+            <div class="editor-actions">
+              <select id="codeTemplate" onchange="loadTemplate()" class="template-select">
+                <option value="">📋 Modelos rápidos...</option>
+                <option value="hello">Hello World</option>
+                <option value="loop">Loop com range</option>
+                <option value="lista">Manipulação de lista</option>
+                <option value="funcao">Definir função</option>
+                <option value="classe">Criar classe</option>
+                <option value="sort">Ordenação com lambda</option>
+                <option value="comprehension">List comprehension</option>
+                <option value="json">Trabalhar com JSON</option>
+              </select>
+              <button class="btn-icon" onclick="autocompleteEditor(editorFree)" title="Autocompletar">
+                <i class="fa fa-wand-magic-sparkles"></i>
+              </button>
+              <button class="btn-icon" onclick="formatEditorCode('free')" title="Formatar código">
+                <i class="fa fa-align-left"></i>
+              </button>
+              <button class="btn-icon" onclick="clearFreeEditor()" title="Novo">
+                <i class="fa fa-file"></i>
+              </button>
+              <button class="btn-icon" onclick="resetFreeCode()" title="Resetar exemplo">
+                <i class="fa fa-rotate-left"></i>
+              </button>
+              <button class="btn-run" onclick="runFreeCode()">
+                <i class="fa fa-play"></i> Executar <kbd>F5</kbd>
+              </button>
+            </div>
+          </div>
+          <textarea id="freeEditor"></textarea>
+        </div>
+
+        <div class="output-free-panel">
+          <div class="output-header">
+            <span><i class="fa fa-terminal"></i> Console de Saída</span>
+            <div>
+              <span id="execTime" class="exec-time"></span>
+              <button class="btn-icon-sm" onclick="clearOutput('freeOutput')">
+                <i class="fa fa-times"></i> Limpar
+              </button>
+            </div>
+          </div>
+          <div id="freeOutput" class="output-content output-free">
+            <span class="output-placeholder">
+              Pressione <strong>Executar</strong> ou <kbd>F5</kbd> para rodar o código...
+            </span>
+          </div>
+
+          <div class="history-panel">
+            <div class="history-header">
+              <span><i class="fa fa-clock-rotate-left"></i> Histórico de Execuções</span>
+            </div>
+            <div id="historyList" class="history-list">
+              <div class="history-empty">Nenhuma execução ainda.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: PROJETOS ══ -->
+    <div id="viewBanco" class="view">
+      <div class="projects-header">
+        <h2><i class="fa fa-database"></i> Banco de Desafios</h2>
+        <p>Explore desafios por categoria, dificuldade e tipo. Resolva e envie para correção automática.</p>
+      </div>
+
+      <div class="bank-filters">
+        <select id="bankCategoryFilter" onchange="applyBankFilters()">
+          <option value="">Todas as categorias</option>
+        </select>
+        <select id="bankDifficultyFilter" onchange="applyBankFilters()">
+          <option value="">Todas as dificuldades</option>
+          <option value="iniciante">Iniciante</option>
+          <option value="intermediario">Intermediário</option>
+          <option value="avancado">Avançado</option>
+          <option value="especialista">Especialista</option>
+        </select>
+        <select id="bankTypeFilter" onchange="applyBankFilters()">
+          <option value="">Todos os tipos</option>
+          <option value="escrever funcao">Escrever função</option>
+          <option value="completar codigo">Completar código</option>
+          <option value="corrigir codigo com erro">Corrigir código</option>
+          <option value="prever saida do codigo">Prever saída</option>
+          <option value="otimizar algoritmo">Otimizar algoritmo</option>
+          <option value="resolver problema logico">Resolver problema lógico</option>
+        </select>
+      </div>
+
+      <div class="bank-pagination-wrap">
+        <div id="bankBatchInfo" class="bank-batch-info">Lote 1</div>
+        <div id="bankPagination" class="bank-pagination"></div>
+      </div>
+
+      <div class="bank-layout">
+        <div class="bank-list-panel" id="bankList"></div>
+
+        <div class="bank-solve-panel">
+          <div class="exercise-header">
+            <span class="exercise-difficulty" id="bankDiff">-</span>
+            <h3 id="bankDetailTitle">Selecione um desafio do lote</h3>
+          </div>
+          <div id="bankDetailMeta" class="module-item-meta"></div>
+          <div id="bankDetailDesc" class="exercise-description"></div>
+          <div id="bankDetailRules" class="lesson-content"></div>
+          <div id="bankDetailHints" class="hint-box hidden"></div>
+          <div id="bankDetailCases" class="lesson-example"></div>
+
+          <div class="editor-panel" style="margin-top:12px;">
+            <div class="editor-toolbar">
+              <span class="editor-label"><i class="fa fa-code"></i> Resolução</span>
+              <div class="editor-actions">
+                <button class="btn-icon" onclick="autocompleteEditor(editorBank)" title="Autocompletar">
+                  <i class="fa fa-wand-magic-sparkles"></i>
+                </button>
+                <button class="btn-icon" onclick="formatEditorCode('bank')" title="Formatar código">
+                  <i class="fa fa-align-left"></i>
+                </button>
+                <button class="btn-icon" onclick="resetBankCode()" title="Resetar assinatura">
+                  <i class="fa fa-rotate-left"></i>
+                </button>
+                <button class="btn-run" onclick="runBankCode()">
+                  <i class="fa fa-play"></i> Executar
+                </button>
+                <button class="btn-check" onclick="checkBankSolution()">
+                  <i class="fa fa-check"></i> Corrigir
+                </button>
+              </div>
+            </div>
+            <textarea id="bankEditor"></textarea>
+            <div class="output-panel">
+              <div class="output-header">
+                <span><i class="fa fa-terminal"></i> Saída / Correção</span>
+                <button class="btn-icon-sm" onclick="clearOutput('bankOutput')"><i class="fa fa-times"></i></button>
+              </div>
+              <div id="bankOutput" class="output-content">
+                <span class="output-placeholder">Abra um desafio e clique em Executar/Corrigir.</span>
+              </div>
+            </div>
+            <div id="bankCheckResults" class="feedback-box hidden" style="margin-top:8px;">
+              <div class="feedback-header" id="bankCheckHeader"></div>
+              <div class="feedback-body" id="bankCheckBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: PROJETOS ══ -->
+    <div id="viewProjetos" class="view">
+      <div class="projects-header">
+        <h2><i class="fa fa-rocket"></i> Projetos Práticos</h2>
+        <p>Coloque em prática o que você aprendeu construindo projetos reais dentro da plataforma.</p>
+      </div>
+      <div id="projectGrid" class="project-grid"></div>
+    </div>
+
+    <!-- ══ VIEW: PROJETO ATIVO ══ -->
+    <div id="viewProject" class="view">
+      <div class="breadcrumb">
+        <span class="bc-link" onclick="setView('projetos')">🏠 Projetos</span>
+        <i class="fa fa-chevron-right bc-sep"></i>
+        <span id="bcProjectTitle">Projeto</span>
+      </div>
+
+      <div class="project-active-layout">
+        <div class="project-info-panel">
+          <div class="project-active-header">
+            <span class="project-icon" id="projIcon">🧮</span>
+            <div>
+              <h2 id="projTitle">Projeto</h2>
+              <p id="projDesc"></p>
+              <div class="project-meta">
+                <span class="meta-badge" id="projDifficulty"></span>
+                <span class="meta-badge badge-time" id="projTime"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-steps">
+            <h4><i class="fa fa-list-check"></i> Etapas do Projeto</h4>
+            <ol id="projSteps" class="steps-list"></ol>
+          </div>
+        </div>
+
+        <div class="editor-panel">
+          <div class="editor-toolbar">
+            <span class="editor-label"><i class="fa fa-code"></i> Código do Projeto</span>
+            <div class="editor-actions">
+              <button class="btn-icon" onclick="autocompleteEditor(editorProject)" title="Autocompletar">
+                <i class="fa fa-wand-magic-sparkles"></i>
+              </button>
+              <button class="btn-icon" onclick="formatEditorCode('project')" title="Formatar código">
+                <i class="fa fa-align-left"></i>
+              </button>
+              <button class="btn-icon" onclick="resetProjectCode()" title="Restaurar código inicial">
+                <i class="fa fa-undo"></i> Restaurar
+              </button>
+              <button class="btn-run" onclick="runProjectCode()">
+                <i class="fa fa-play"></i> Executar
+              </button>
+            </div>
+          </div>
+          <textarea id="projectEditor"></textarea>
+          <div class="output-panel">
+            <div class="output-header">
+              <span><i class="fa fa-terminal"></i> Saída</span>
+              <button class="btn-icon-sm" onclick="clearOutput('projectOutput')">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+            <div id="projectOutput" class="output-content">
+              <span class="output-placeholder">Execute o código do projeto para ver a saída...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════ TOAST NOTIFICATION ═══════════════════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ─── Scripts ─── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/anyword-hint.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
