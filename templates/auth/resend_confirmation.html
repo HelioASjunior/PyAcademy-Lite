@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Reenviar confirmação | PythonTrainer{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Reenviar confirmação</h1>
+  <p>Informe o email da conta. Enviaremos um novo link e um codigo de ativacao.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <label>Email</label>
+    {{ form.email(class_='input') }}
+    {% if form.email.errors %}
+      <ul class="field-errors">
+        {% for error in form.email.errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <button type="submit" class="btn">Reenviar link</button>
+  </form>
+  <p><a href="{{ url_for('auth.confirm_email_code') }}">Ja recebeu o codigo? Confirmar aqui</a></p>
+</section>
+{% endblock %}

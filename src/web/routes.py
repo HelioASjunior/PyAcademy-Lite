@@ -4,11 +4,15 @@ EN: HTTP route definitions and orchestration between services and persistence.
 
 from __future__ import annotations
 
+from functools import wraps
 from typing import Any
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
+from flask_login import current_user, login_user, logout_user
 
-from src.config import DEFAULT_USERNAME, EXECUTION_TIMEOUT_SECONDS, MAX_CODE_LENGTH
+from src.config import EXECUTION_TIMEOUT_SECONDS, MAX_CODE_LENGTH
+from src.models.user import User
+from src.repositories.auth_repository import get_user_by_id
 from src.repositories.progress_repository import (
     get_daily_challenge,
     get_history,
@@ -16,6 +20,12 @@ from src.repositories.progress_repository import (
     get_ranking,
     save_execution,
     upsert_progress,
+)
+from src.services.auth_service import (
+    authenticate_user,
+    build_profile_image_url,
+    register_user,
+    replace_profile_image,
 )
 from src.services.code_execution_service import run_code
 from src.services.course_service import (
@@ -39,11 +49,64 @@ from src.services.feedback_service import friendly_error, suggest_improvements
 web = Blueprint("web", __name__)
 
 
-def _resolve_username(raw_username: str | None) -> str:
-    """PT-BR: Aplica o usuario padrao quando o cliente nao informa um nome valido.
-    EN: Apply the default username when the client does not provide a valid name.
-    """
-    return (raw_username or DEFAULT_USERNAME).strip() or DEFAULT_USERNAME
+def _sync_flask_login_from_user_id(user_id: int | None) -> None:
+    if not user_id:
+        return
+    if current_user.is_authenticated and int(getattr(current_user, "id", 0)) == int(user_id):
+        return
+    user_model = User.query.get(int(user_id))
+    if user_model is not None:
+        login_user(user_model, remember=False)
+
+
+def _sync_legacy_session_from_flask_login() -> int | None:
+    if not current_user.is_authenticated:
+        return None
+    user_id = int(current_user.id)
+    if session.get("user_id") != user_id:
+        session["user_id"] = user_id
+    return user_id
+
+
+def _current_auth_user() -> dict[str, Any] | None:
+    user_id = session.get("user_id") or _sync_legacy_session_from_flask_login()
+    if not user_id:
+        return None
+    return get_user_by_id(int(user_id))
+
+
+def _login_required(view_func):
+    @wraps(view_func)
+    def wrapper(*args, **kwargs):
+        user = _current_auth_user()
+        if not user:
+            return jsonify({"error": "Autenticacao necessaria."}), 401
+        return view_func(user, *args, **kwargs)
+
+    return wrapper
+
+
+def _build_profile_payload(user: dict[str, Any]) -> dict[str, Any]:
+    profile = get_profile(user["username"])
+    profile["email"] = user.get("email") or ""
+    profile["profile_image"] = user.get("profile_image")
+    profile["profile_image_url"] = build_profile_image_url(user.get("profile_image"))
+    profile["is_authenticated"] = True
+    return profile
+
+
+def _auth_error_message(error_code: str) -> str:
+    messages = {
+        "username_required": "Informe um username valido.",
+        "email_invalid": "Informe um email valido.",
+        "password_too_short": "A senha deve ter pelo menos 6 caracteres.",
+        "profile_image_required": "Envie uma imagem de perfil.",
+        "username_exists": "Esse nome de usuario ja esta em uso.",
+        "email_exists": "Esse email ja esta cadastrado.",
+        "invalid_image": "Envie apenas arquivos de imagem validos.",
+        "empty_image": "A imagem enviada esta vazia.",
+    }
+    return messages.get(error_code, "Nao foi possivel concluir a operacao.")
 
 
 @web.route("/")
@@ -52,6 +115,63 @@ def index() -> str:
     EN: Render the main PythonTrainer interface.
     """
     return render_template("index.html")
+
+
+@web.route("/api/auth/session")
+def api_auth_session() -> Any:
+    user = _current_auth_user()
+    if not user:
+        return jsonify({"authenticated": False})
+    return jsonify({"authenticated": True, "user": _build_profile_payload(user)})
+
+
+@web.route("/api/auth/register", methods=["POST"])
+def api_auth_register() -> Any:
+    try:
+        user, error = register_user(
+            username=request.form.get("username", ""),
+            email=request.form.get("email", ""),
+            password=request.form.get("password", ""),
+            image_file=request.files.get("profile_image"),
+        )
+    except ValueError as exc:
+        return jsonify({"error": _auth_error_message(str(exc))}), 400
+
+    if error or not user:
+        return jsonify({"error": _auth_error_message(error or "")}), 400
+
+    session.clear()
+    session["user_id"] = user["id"]
+    _sync_flask_login_from_user_id(user["id"])
+    return jsonify({"message": "Cadastro realizado com sucesso.", "user": _build_profile_payload(user)}), 201
+
+
+@web.route("/api/auth/login", methods=["POST"])
+def api_auth_login() -> Any:
+    data = request.get_json(silent=True) or {}
+    user = authenticate_user(data.get("identifier", ""), data.get("password", ""))
+    if not user:
+        return jsonify({"error": "Login invalido. Use email ou username com a senha correta."}), 401
+
+    session.clear()
+    session["user_id"] = user["id"]
+    _sync_flask_login_from_user_id(user["id"])
+    return jsonify({"message": "Login realizado com sucesso.", "user": _build_profile_payload(user)})
+
+
+@web.route("/api/auth/logout", methods=["GET", "POST"])
+def api_auth_logout() -> Any:
+    if current_user.is_authenticated:
+        logout_user()
+    session.clear()
+
+    if request.method == "GET":
+        next_url = request.args.get("next", "").strip()
+        if next_url.startswith("/") and not next_url.startswith("//"):
+            return redirect(next_url)
+        return redirect(url_for("auth.login"))
+
+    return jsonify({"message": "Sessao encerrada com sucesso."})
 
 
 @web.route("/api/modules")
@@ -116,12 +236,12 @@ def get_exercise_bank() -> Any:
 
 
 @web.route("/api/execute", methods=["POST"])
-def execute_code() -> Any:
+@_login_required
+def execute_code(user: dict[str, Any]) -> Any:
     """PT-BR: Executa codigo livre no sandbox e registra a tentativa do usuario.
     EN: Execute free-form code in the sandbox and record the user attempt.
     """
     data = request.get_json(silent=True) or {}
-    username = _resolve_username(data.get("username"))
     context = data.get("context", "free")
     exercise_id = data.get("exercise_id")
     code = (data.get("code") or "").rstrip()
@@ -141,7 +261,7 @@ def execute_code() -> Any:
 
     result = run_code(code, mock_inputs=inputs, timeout=EXECUTION_TIMEOUT_SECONDS, restrict=True)
     save_execution(
-        username=username,
+        username=user["username"],
         context=context,
         code=code,
         stdout=result["stdout"],
@@ -154,14 +274,14 @@ def execute_code() -> Any:
 
 
 @web.route("/api/check_exercise", methods=["POST"])
-def check_exercise() -> Any:
+@_login_required
+def check_exercise(user: dict[str, Any]) -> Any:
     """PT-BR: Valida exercicios do curso com testes definidos ou desafio aberto.
     EN: Validate course exercises with defined tests or as open-ended challenges.
     """
     data = request.get_json(silent=True) or {}
     code = (data.get("code") or "").rstrip()
     exercise_id = (data.get("exercise_id") or "").strip()
-    username = _resolve_username(data.get("username"))
 
     if not code or not exercise_id:
         return jsonify({"error": "Parametros invalidos"}), 400
@@ -175,9 +295,9 @@ def check_exercise() -> Any:
     if exercise.get("is_open"):
         result = run_code(code, timeout=EXECUTION_TIMEOUT_SECONDS)
         passed = result["success"] and bool(result["stdout"].strip())
-        save_execution(username, "challenge", code, result["stdout"], result["stderr"], result["success"], exercise_id)
+        save_execution(user["username"], "challenge", code, result["stdout"], result["stderr"], result["success"], exercise_id)
         progress_data = upsert_progress(
-            username=username,
+            username=user["username"],
             exercise_id=exercise_id,
             module_id=module_id,
             passed=passed,
@@ -219,7 +339,7 @@ def check_exercise() -> Any:
 
         result = run_code(full_code, mock_inputs=test.get("inputs", []), timeout=EXECUTION_TIMEOUT_SECONDS)
         save_execution(
-            username=username,
+            username=user["username"],
             context="exercise",
             code=full_code,
             stdout=result["stdout"],
@@ -260,7 +380,7 @@ def check_exercise() -> Any:
         )
 
     progress_data = upsert_progress(
-        username=username,
+        username=user["username"],
         exercise_id=exercise_id,
         module_id=module_id,
         passed=all_passed,
@@ -291,14 +411,14 @@ def check_exercise() -> Any:
 
 
 @web.route("/api/check_bank_exercise", methods=["POST"])
-def check_bank_exercise() -> Any:
+@_login_required
+def check_bank_exercise(user: dict[str, Any]) -> Any:
     """PT-BR: Valida exercicios do banco expandido a partir da assinatura da funcao.
     EN: Validate expanded bank exercises using the declared function signature.
     """
     data = request.get_json(silent=True) or {}
     code = (data.get("code") or "").rstrip()
     uid = (data.get("exercise_uid") or data.get("exercise_id") or "").strip()
-    username = _resolve_username(data.get("username"))
 
     if not code or not uid:
         return jsonify({"error": "Parametros invalidos"}), 400
@@ -330,7 +450,7 @@ def check_bank_exercise() -> Any:
         result = run_code(full_code, timeout=EXECUTION_TIMEOUT_SECONDS, restrict=True)
 
         save_execution(
-            username=username,
+            username=user["username"],
             context="bank",
             code=full_code,
             stdout=result["stdout"],
@@ -370,7 +490,7 @@ def check_bank_exercise() -> Any:
         )
 
     progress_data = upsert_progress(
-        username=username,
+        username=user["username"],
         exercise_id=uid,
         module_id=None,
         passed=all_passed,
@@ -411,23 +531,40 @@ def get_hint(exercise_id: str) -> Any:
 
 
 @web.route("/api/profile")
-def api_profile() -> Any:
+@_login_required
+def api_profile(user: dict[str, Any]) -> Any:
     """PT-BR: Retorna o perfil consolidado do usuario.
     EN: Return the user's consolidated profile.
     """
-    username = _resolve_username(request.args.get("username"))
-    return jsonify(get_profile(username))
+    return jsonify(_build_profile_payload(user))
+
+
+@web.route("/api/profile/image", methods=["POST"])
+@_login_required
+def api_profile_update_image(user: dict[str, Any]) -> Any:
+    try:
+        updated_user, error = replace_profile_image(
+            user_id=int(user["id"]),
+            current_image=user.get("profile_image"),
+            image_file=request.files.get("profile_image"),
+        )
+    except ValueError as exc:
+        return jsonify({"error": _auth_error_message(str(exc))}), 400
+
+    if error or not updated_user:
+        return jsonify({"error": _auth_error_message(error or "")}), 400
+    return jsonify({"message": "Foto de perfil atualizada com sucesso.", "user": _build_profile_payload(updated_user)})
 
 
 @web.route("/api/history")
-def api_history() -> Any:
+@_login_required
+def api_history(user: dict[str, Any]) -> Any:
     """PT-BR: Retorna o historico de execucoes do usuario.
     EN: Return the user's execution history.
     """
-    username = _resolve_username(request.args.get("username"))
     context = request.args.get("context")
     limit = int(request.args.get("limit", 25))
-    return jsonify(get_history(username, limit=limit, context=context))
+    return jsonify(get_history(user["username"], limit=limit, context=context))
 
 
 @web.route("/api/ranking")

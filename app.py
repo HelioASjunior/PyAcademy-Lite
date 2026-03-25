@@ -4,7 +4,12 @@ EN: Thin entry point for the Flask application.
 
 from __future__ import annotations
 
+import os
 import sys
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from src.app_factory import create_app, print_startup_banner
 from src.config import HOST, PORT
@@ -20,7 +25,11 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     print_startup_banner()
-    app.run(debug=False, host=HOST, port=PORT)
+    app.run(
+        debug=False,
+        host=os.getenv("HOST", HOST),
+        port=int(os.getenv("PORT", str(PORT))),
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Perfil | PythonTrainer{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Meu perfil</h1>
+  <p><strong>Username:</strong> {{ current_user.username }}</p>
+  <p><strong>Email:</strong> {{ current_user.email }}</p>
+  {% if profile_image_url %}
+    <img class="avatar" src="{{ profile_image_url }}" alt="Foto de perfil">
+  {% endif %}
+
+  <h2>Atualizar foto</h2>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    {{ form.profile_image(class_='input') }}
+    <button type="submit" class="btn">Atualizar foto</button>
+  </form>
+</section>
+
+<section class="card auth-card danger-zone">
+  <h2>Excluir conta (LGPD)</h2>
+  <p>Esta acao remove sua conta de forma permanente.</p>
+  <form method="post" action="{{ url_for('auth.delete_account') }}" novalidate>
+    {{ delete_form.hidden_tag() }}
+    <label>Senha atual</label>
+    {{ delete_form.password(class_='input') }}
+    <label>Digite EXCLUIR</label>
+    {{ delete_form.confirm(class_='input') }}
+    <button type="submit" class="btn">Excluir conta</button>
+  </form>
+</section>
+{% endblock %}

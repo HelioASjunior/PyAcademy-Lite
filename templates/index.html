@@ -24,13 +24,63 @@
 </head>
 <body>
 
-<div id="userModal" class="user-modal-overlay hidden">
-  <div class="user-modal-card">
-    <h2><i class="fa fa-user"></i> Bem-vindo ao PythonTrainer</h2>
-    <p>Digite seu nome para salvar seu progresso pessoal.</p>
-    <form id="userForm" class="user-form">
-      <input id="userNameInput" type="text" maxlength="40" placeholder="Seu nome" autocomplete="name" required />
-      <button type="submit" class="btn-primary">Entrar</button>
+<div id="authModal" class="auth-modal-overlay hidden">
+  <div class="auth-modal-card">
+    <div class="auth-modal-header">
+      <div>
+        <h2><i class="fa fa-shield-halved"></i> Acesse sua conta</h2>
+        <p>Cadastre-se ou entre para salvar progresso, histórico e foto de perfil.</p>
+      </div>
+      <button type="button" class="btn-icon-sm" onclick="closeAuthModal()" aria-label="Fechar autenticação">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="authTabLogin" type="button" class="tab-btn active" onclick="switchAuthTab('login')">
+        <i class="fa fa-right-to-bracket"></i> Login
+      </button>
+      <button id="authTabRegister" type="button" class="tab-btn" onclick="switchAuthTab('register')">
+        <i class="fa fa-user-plus"></i> Cadastro
+      </button>
+    </div>
+
+    <div id="authStatus" class="auth-status hidden"></div>
+
+    <form id="loginForm" class="auth-form">
+      <label class="form-field">
+        <span>Email ou username</span>
+        <input id="loginIdentifier" type="text" maxlength="120" placeholder="voce@email.com ou username" autocomplete="username" required />
+      </label>
+      <label class="form-field">
+        <span>Senha</span>
+        <input id="loginPassword" type="password" minlength="6" placeholder="Sua senha" autocomplete="current-password" required />
+      </label>
+      <button type="submit" class="btn-primary auth-submit">
+        <i class="fa fa-right-to-bracket"></i> Entrar
+      </button>
+    </form>
+
+    <form id="registerForm" class="auth-form hidden" enctype="multipart/form-data">
+      <label class="form-field">
+        <span>Username</span>
+        <input id="registerUsername" type="text" maxlength="40" placeholder="Nome de usuário único" autocomplete="username" required />
+      </label>
+      <label class="form-field">
+        <span>Email</span>
+        <input id="registerEmail" type="email" maxlength="120" placeholder="voce@email.com" autocomplete="email" required />
+      </label>
+      <label class="form-field">
+        <span>Senha</span>
+        <input id="registerPassword" type="password" minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password" required />
+      </label>
+      <label class="form-field">
+        <span>Foto de perfil</span>
+        <input id="registerProfileImage" type="file" class="file-input" accept="image/png,image/jpeg,image/gif,image/webp" required />
+      </label>
+      <button type="submit" class="btn-primary auth-submit">
+        <i class="fa fa-user-plus"></i> Criar conta
+      </button>
     </form>
   </div>
 </div>
@@ -42,8 +92,14 @@
     <span class="brand-name">Python<strong>Trainer</strong></span>
   </div>
   <nav class="header-nav">
-    <button class="nav-btn active" data-view="curso" onclick="setView('curso')">
+    <button class="nav-btn active" data-view="inicio" onclick="setView('inicio')">
+      <i class="fa fa-house"></i> Início
+    </button>
+    <button class="nav-btn" data-view="curso" onclick="setView('curso')">
       <i class="fa fa-book"></i> Curso
+    </button>
+    <button class="nav-btn" data-view="ranking" onclick="setView('ranking')">
+      <i class="fa fa-trophy"></i> Ranking
     </button>
     <button class="nav-btn" data-view="editor" onclick="setView('editor')">
       <i class="fa fa-code"></i> Editor Livre
@@ -70,13 +126,22 @@
   <!-- ─── SIDEBAR ─── -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-user-panel" id="sidebarUserPanel">
-      <div class="user-avatar"><i class="fa fa-user-graduate"></i></div>
+      <div class="user-avatar">
+        <img id="userAvatarImage" class="user-avatar-image hidden" alt="Foto do perfil" />
+        <i id="userAvatarFallback" class="fa fa-user-graduate"></i>
+      </div>
       <div class="user-meta">
-        <div class="user-name" id="userName">Hélio Júnior</div>
+        <div class="user-name" id="userName">Conta não autenticada</div>
+        <div class="user-email" id="userEmail">Faça login para continuar</div>
         <div class="user-level" id="userLevel">Nível 1 • 0 pts</div>
-        <button class="btn-user-switch" onclick="promptUserChange()" title="Trocar usuário">
-          <i class="fa fa-right-left"></i> Trocar
-        </button>
+        <div class="user-actions">
+          <button class="btn-user-switch" onclick="openProfileModal()" title="Ver perfil">
+            <i class="fa fa-id-card"></i> Perfil
+          </button>
+          <button class="btn-user-switch" onclick="logoutUser()" title="Encerrar sessão">
+            <i class="fa fa-arrow-right-from-bracket"></i> Sair
+          </button>
+        </div>
       </div>
     </div>
 
@@ -155,6 +220,14 @@
       <div class="home-daily" id="homeRanking">
         <h3><i class="fa fa-trophy"></i> Ranking</h3>
         <div id="rankingBox" class="daily-box">Carregando ranking...</div>
+      </div>
+    </div>
+
+    <!-- ══ VIEW: RANKING ══ -->
+    <div id="viewRanking" class="view">
+      <div class="home-daily">
+        <h3><i class="fa fa-trophy"></i> Ranking</h3>
+        <div id="rankingOnlyBox" class="daily-box">Carregando ranking...</div>
       </div>
     </div>
 
@@ -550,6 +623,42 @@
     </div>
 
   </main>
+</div>
+
+<div id="profileModal" class="profile-modal-overlay hidden">
+  <div class="profile-modal-card">
+    <div class="profile-modal-header">
+      <div>
+        <h3><i class="fa fa-id-badge"></i> Perfil do usuário</h3>
+        <p>Veja seus dados e atualize sua foto de perfil.</p>
+      </div>
+      <button type="button" class="btn-icon-sm" onclick="closeProfileModal()" aria-label="Fechar perfil">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+
+    <div class="profile-summary">
+      <div class="profile-summary-avatar">
+        <img id="profilePreviewImage" class="profile-preview-image hidden" alt="Foto atual do perfil" />
+        <i id="profilePreviewFallback" class="fa fa-user"></i>
+      </div>
+      <div class="profile-summary-meta">
+        <div class="user-name" id="profileUserName">-</div>
+        <div class="user-email" id="profileUserEmail">-</div>
+        <div class="user-level" id="profileCreatedAt">-</div>
+      </div>
+    </div>
+
+    <form id="profileImageForm" class="auth-form" enctype="multipart/form-data">
+      <label class="form-field">
+        <span>Nova foto de perfil</span>
+        <input id="profileImageInput" type="file" class="file-input" accept="image/png,image/jpeg,image/gif,image/webp" required />
+      </label>
+      <button type="submit" class="btn-primary auth-submit">
+        <i class="fa fa-upload"></i> Atualizar foto
+      </button>
+    </form>
+  </div>
 </div>
 
 <!-- ═══════════════════════ TOAST NOTIFICATION ═══════════════════════ -->

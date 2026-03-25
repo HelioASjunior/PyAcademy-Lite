@@ -1,0 +1,61 @@
+{"timestamp": "2026-03-25T13:56:34-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset_request", "status": "completed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T13:56:34-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 2}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T13:56:35-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T13:56:36-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T13:56:36-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 6}
+{"timestamp": "2026-03-25T14:11:53-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T14:18:56-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:19:32-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:38:44-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:38:50-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:45:04-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:45:32-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T14:45:44-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T14:46:34-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:48:20-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "failed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T14:48:57-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset_request", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:49:08-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:49:12-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:54:32-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "resend_confirmation", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:55:10-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:55:18-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "resend_confirmation", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:55:28-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "failed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:55:37-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "confirm_email_code", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T14:56:44-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:01:33-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:01:42-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:02:17-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:07:08-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:07:15-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:09:40-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:11:43-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset_request", "status": "completed", "ip": "127.0.0.1"}
+{"timestamp": "2026-03-25T15:11:44-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "register", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:11:44-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:12:24-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:12:26-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:13:47-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:13:49-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:14:01-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:19:17-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:21:33-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:25:07-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:37:07-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "resend_confirmation", "status": "completed", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:37:20-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset_request", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:37:38-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "password_reset", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:37:58-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:39:50-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:41:18-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:41:23-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:41:24-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:41:39-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:41:47-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:42:08-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:42:47-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:42:50-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:44:09-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "logout", "status": "success", "ip": "127.0.0.1", "user_id": 1}
+{"timestamp": "2026-03-25T15:44:12-0300", "level": "INFO", "logger": "auth", "message": "audit_event", "event": "login", "status": "success", "ip": "127.0.0.1", "user_id": 1}

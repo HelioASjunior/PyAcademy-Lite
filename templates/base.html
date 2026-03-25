@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PythonTrainer{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('main.home') }}" class="brand">PythonTrainer</a>
+      <nav>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('auth.profile') }}">Perfil</a>
+          <a href="{{ url_for('main.privacy_policy') }}">Privacidade</a>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="link-button">Sair</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Login</a>
+          <a href="{{ url_for('auth.register') }}">Cadastro</a>
+          <a href="{{ url_for('main.privacy_policy') }}">Privacidade</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if request.cookies.get('cookie_consent') != 'accepted' %}
+  <div class="cookie-banner" role="region" aria-label="Aviso de cookies">
+    <div class="cookie-copy">
+      <span class="cookie-pill">Privacidade</span>
+      <strong>Cookies essenciais para seguranca e funcionamento</strong>
+      <p>Utilizamos cookies de sessao e autenticacao para proteger sua conta, manter seu login e melhorar a estabilidade da plataforma.</p>
+    </div>
+    <form method="post" action="{{ url_for('main.cookie_consent') }}" class="cookie-actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="btn cookie-btn">Entendi e continuar</button>
+    </form>
+  </div>
+  {% endif %}
+</body>
+</html>

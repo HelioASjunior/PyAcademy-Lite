@@ -3,6 +3,20 @@
 
 let CurrentUser = "";
 
+const EMPTY_PROFILE = {
+  id: null,
+  username: "",
+  email: "",
+  profile_image: "",
+  profile_image_url: "",
+  points: 0,
+  level: 1,
+  completed_exercises: 0,
+  badges: [],
+  created_at: "",
+  is_authenticated: false,
+};
+
 const State = {
   modules: [],
   projects: [],
@@ -13,7 +27,7 @@ const State = {
   hintIndex: 0,
   attempts: 0,
   completed: new Set(),
-  currentView: "curso",
+  currentView: "inicio",
   currentTab: "licao",
   currentProject: null,
   bankStats: null,
@@ -21,13 +35,7 @@ const State = {
   bankExercises: [],
   bankFiltered: [],
   bankCurrent: null,
-  profile: {
-    username: "",
-    points: 0,
-    level: 1,
-    completed_exercises: 0,
-    badges: [],
-  },
+  profile: { ...EMPTY_PROFILE },
 };
 
 let editorFree = null;
@@ -65,25 +73,7 @@ const CM_OPTS = {
 
 document.addEventListener("DOMContentLoaded", async () => {
   initEditors();
-  await ensureCurrentUser();
-  loadProgressLocal();
-
-  await Promise.all([
-    loadModules(),
-    loadProjects(),
-    loadProfile(),
-    loadDailyChallenge(),
-    loadRanking(),
-    loadHistory(),
-    loadBankStats(),
-  ]);
-
-  await loadChallengeBankBatch(1);
-
-  renderHomeModules();
-  updateProgressBar();
-  renderUserPanel();
-  setView("curso");
+  initAuthForms();
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "F5" && State.currentView === "editor") {
@@ -91,67 +81,211 @@ document.addEventListener("DOMContentLoaded", async () => {
       runFreeCode();
     }
   });
+
+  const authenticated = await ensureAuthenticated();
+  if (!authenticated) return;
+  await bootstrapAuthenticatedExperience();
 });
 
-async function ensureCurrentUser() {
-  const saved = localStorage.getItem("pt_current_user");
-  if (saved && saved.trim()) {
-    CurrentUser = saved.trim();
+async function ensureAuthenticated() {
+  try {
+    const sessionState = await apiGet("/api/auth/session", { allow401: true });
+    if (sessionState?.authenticated && sessionState.user) {
+      applyAuthenticatedUser(sessionState.user);
+      return true;
+    }
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+
+  openAuthModal("login");
+  return false;
+}
+
+async function bootstrapAuthenticatedExperience() {
+  loadProgressLocal();
+
+  const tasks = [
+    loadProfile(),
+    loadDailyChallenge(),
+    loadRanking(),
+    loadHistory(),
+    loadBankStats(),
+  ];
+
+  if (!State.modules.length) tasks.push(loadModules());
+  if (!State.projects.length) tasks.push(loadProjects());
+
+  await Promise.all(tasks);
+
+  if (!State.bankExercises.length) {
+    await loadChallengeBankBatch(1);
+  } else {
+    renderBankPagination();
+    applyBankFilters();
+  }
+
+  renderHomeModules();
+  updateProgressBar();
+  renderUserPanel();
+  setView("inicio");
+}
+
+function initAuthForms() {
+  document.getElementById("loginForm")?.addEventListener("submit", submitLogin);
+  document.getElementById("registerForm")?.addEventListener("submit", submitRegister);
+  document.getElementById("profileImageForm")?.addEventListener("submit", submitProfileImageUpdate);
+}
+
+function openAuthModal(tab = "login") {
+  switchAuthTab(tab);
+  document.getElementById("authModal")?.classList.remove("hidden");
+  const target = tab === "register" ? document.getElementById("registerUsername") : document.getElementById("loginIdentifier");
+  setTimeout(() => target?.focus(), 30);
+}
+
+function closeAuthModal() {
+  if (!CurrentUser) return;
+  document.getElementById("authModal")?.classList.add("hidden");
+  clearAuthStatus();
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab !== "register";
+  document.getElementById("authTabLogin")?.classList.toggle("active", isLogin);
+  document.getElementById("authTabRegister")?.classList.toggle("active", !isLogin);
+  document.getElementById("loginForm")?.classList.toggle("hidden", !isLogin);
+  document.getElementById("registerForm")?.classList.toggle("hidden", isLogin);
+  clearAuthStatus();
+}
+
+function setAuthStatus(message, type = "") {
+  const box = document.getElementById("authStatus");
+  if (!box) return;
+  box.className = `auth-status${type ? " " + type : ""}`;
+  box.textContent = message;
+  box.classList.remove("hidden");
+}
+
+function clearAuthStatus() {
+  const box = document.getElementById("authStatus");
+  if (!box) return;
+  box.className = "auth-status hidden";
+  box.textContent = "";
+}
+
+function applyAuthenticatedUser(profile) {
+  CurrentUser = profile?.username || "";
+  State.profile = { ...EMPTY_PROFILE, ...profile, is_authenticated: true };
+  renderUserPanel();
+}
+
+function resetAuthenticatedState() {
+  CurrentUser = "";
+  State.profile = { ...EMPTY_PROFILE };
+  State.completed = new Set();
+  renderUserPanel();
+}
+
+async function submitLogin(event) {
+  event.preventDefault();
+  clearAuthStatus();
+
+  const identifier = document.getElementById("loginIdentifier")?.value || "";
+  const password = document.getElementById("loginPassword")?.value || "";
+
+  try {
+    const result = await apiPost("/api/auth/login", { identifier, password }, { allow401: true });
+    applyAuthenticatedUser(result.user);
+    document.getElementById("authModal")?.classList.add("hidden");
+    document.getElementById("loginForm")?.reset();
+    await bootstrapAuthenticatedExperience();
+    showToast(result.message || "Login realizado com sucesso.", "success");
+  } catch (err) {
+    setAuthStatus(err.message, "error");
+  }
+}
+
+async function submitRegister(event) {
+  event.preventDefault();
+  clearAuthStatus();
+
+  const formData = new FormData();
+  formData.append("username", document.getElementById("registerUsername")?.value || "");
+  formData.append("email", document.getElementById("registerEmail")?.value || "");
+  formData.append("password", document.getElementById("registerPassword")?.value || "");
+
+  const fileInput = document.getElementById("registerProfileImage");
+  if (fileInput?.files?.[0]) {
+    formData.append("profile_image", fileInput.files[0]);
+  }
+
+  try {
+    const result = await apiUpload("/api/auth/register", formData, { allow401: true });
+    applyAuthenticatedUser(result.user);
+    document.getElementById("authModal")?.classList.add("hidden");
+    document.getElementById("registerForm")?.reset();
+    await bootstrapAuthenticatedExperience();
+    showToast(result.message || "Conta criada com sucesso.", "success");
+  } catch (err) {
+    setAuthStatus(err.message, "error");
+  }
+}
+
+function openProfileModal() {
+  if (!CurrentUser) {
+    openAuthModal("login");
     return;
   }
 
-  CurrentUser = await askUserName();
-  localStorage.setItem("pt_current_user", CurrentUser);
+  populateProfileModal();
+  document.getElementById("profileModal")?.classList.remove("hidden");
 }
 
-function askUserName(prefill = "") {
-  return new Promise((resolve) => {
-    const modal = document.getElementById("userModal");
-    const form = document.getElementById("userForm");
-    const input = document.getElementById("userNameInput");
-
-    modal.classList.remove("hidden");
-    input.value = prefill;
-    setTimeout(() => input.focus(), 30);
-
-    const onSubmit = (event) => {
-      event.preventDefault();
-      const name = sanitizeUserName(input.value);
-      if (!name) {
-        showToast("Digite um nome válido.", "error");
-        return;
-      }
-
-      form.removeEventListener("submit", onSubmit);
-      modal.classList.add("hidden");
-      resolve(name);
-    };
-
-    form.addEventListener("submit", onSubmit);
-  });
+function closeProfileModal() {
+  document.getElementById("profileModal")?.classList.add("hidden");
 }
 
-function sanitizeUserName(raw) {
-  return String(raw || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, 40);
+function populateProfileModal() {
+  document.getElementById("profileUserName").textContent = State.profile.username || "-";
+  document.getElementById("profileUserEmail").textContent = State.profile.email || "-";
+  document.getElementById("profileCreatedAt").textContent = State.profile.created_at
+    ? `Conta criada em ${formatDateTime(State.profile.created_at)}`
+    : "Conta sem data disponível";
+  setAvatarImage("profilePreviewImage", "profilePreviewFallback", State.profile.profile_image_url);
 }
 
-async function promptUserChange() {
-  const newUser = await askUserName(CurrentUser || "");
-  if (!newUser) return;
+async function submitProfileImageUpdate(event) {
+  event.preventDefault();
+  if (!CurrentUser) {
+    openAuthModal("login");
+    return;
+  }
 
-  CurrentUser = newUser;
-  localStorage.setItem("pt_current_user", CurrentUser);
-  State.completed = new Set();
-  loadProgressLocal();
+  const fileInput = document.getElementById("profileImageInput");
+  if (!fileInput?.files?.[0]) {
+    showToast("Selecione uma imagem para atualizar o perfil.", "error");
+    return;
+  }
 
-  await Promise.all([loadProfile(), loadHistory(), loadRanking()]);
-  renderModuleList();
-  renderHomeModules();
-  updateProgressBar();
-  showToast(`Perfil alterado para ${CurrentUser}.`, "success");
+  const formData = new FormData();
+  formData.append("profile_image", fileInput.files[0]);
+
+  try {
+    const result = await apiUpload("/api/profile/image", formData);
+    applyAuthenticatedUser(result.user);
+    populateProfileModal();
+    document.getElementById("profileImageForm")?.reset();
+    showToast(result.message || "Foto de perfil atualizada.", "success");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function logoutUser() {
+  // PT-BR: Encerramos todas as sessoes por rota dedicada e redirecionamos para login.
+  // EN: End all sessions through a dedicated route and redirect to login.
+  window.location.assign("/auth/signout");
 }
 
 function initEditors() {
@@ -235,20 +369,52 @@ function resetFreeCode() {
   setOutput("freeOutput", '<span class="output-placeholder">Pressione <strong>Executar</strong> ou <kbd>F5</kbd> para rodar o codigo...</span>');
 }
 
-async function apiGet(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+async function apiGet(url, options = {}) {
+  const res = await fetch(url, { credentials: "same-origin" });
+  return handleApiResponse(res, options);
 }
 
-async function apiPost(url, data) {
+async function apiPost(url, data, options = {}) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  return handleApiResponse(res, options);
+}
+
+async function apiUpload(url, formData, options = {}) {
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    body: formData,
+  });
+  return handleApiResponse(res, options);
+}
+
+async function handleApiResponse(res, options = {}) {
+  const contentType = res.headers.get("content-type") || "";
+  const payload = contentType.includes("application/json") ? await res.json() : null;
+
+  if (res.status === 401 && !options.allow401) {
+    handleUnauthorized(payload?.error || "Sua sessão expirou. Faça login novamente.");
+  }
+
+  if (!res.ok) {
+    const error = new Error(payload?.error || payload?.message || `HTTP ${res.status}`);
+    error.status = res.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload;
+}
+
+function handleUnauthorized(message) {
+  resetAuthenticatedState();
+  openAuthModal("login");
+  throw new Error(message);
 }
 
 async function loadModules() {
@@ -269,8 +435,9 @@ async function loadProjects() {
 }
 
 async function loadProfile() {
-  const profile = await apiGet(`/api/profile?username=${encodeURIComponent(CurrentUser)}`);
-  State.profile = profile;
+  const profile = await apiGet("/api/profile");
+  State.profile = { ...EMPTY_PROFILE, ...profile };
+  CurrentUser = State.profile.username || CurrentUser;
   renderUserPanel();
 }
 
@@ -293,19 +460,22 @@ async function loadDailyChallenge() {
 
 async function loadRanking() {
   const ranking = await apiGet("/api/ranking?limit=5");
-  const box = document.getElementById("rankingBox");
-  if (!box) return;
-  if (!ranking.length) {
-    box.innerHTML = "Ranking vazio por enquanto.";
-    return;
-  }
-  box.innerHTML = ranking
-    .map((row, i) => `<div class="ranking-row"><span>#${i + 1} ${escHtml(row.username)}</span><strong>${row.points} pts</strong></div>`)
-    .join("");
+  const boxes = [document.getElementById("rankingBox"), document.getElementById("rankingOnlyBox")].filter(Boolean);
+  if (!boxes.length) return;
+
+  const html = !ranking.length
+    ? "Ranking vazio por enquanto."
+    : ranking
+      .map((row, i) => `<div class="ranking-row"><span>#${i + 1} ${escHtml(row.username)}</span><strong>${row.points} pts</strong></div>`)
+      .join("");
+
+  boxes.forEach((box) => {
+    box.innerHTML = html;
+  });
 }
 
 async function loadHistory() {
-  const history = await apiGet(`/api/history?username=${encodeURIComponent(CurrentUser)}&limit=20`);
+  const history = await apiGet("/api/history?limit=20");
   renderHistory(history);
 }
 
@@ -458,7 +628,6 @@ async function runBankCode() {
 
   setOutput("bankOutput", '<span class="loading"></span> Executando...');
   const result = await apiPost("/api/execute", {
-    username: CurrentUser,
     context: "bank",
     exercise_id: State.bankCurrent.uid,
     code,
@@ -472,7 +641,6 @@ async function checkBankSolution() {
   if (!code) return;
 
   const result = await apiPost("/api/check_bank_exercise", {
-    username: CurrentUser,
     exercise_uid: State.bankCurrent.uid,
     code,
   });
@@ -505,14 +673,28 @@ async function checkBankSolution() {
 
 function renderUserPanel() {
   const nameEl = document.getElementById("userName");
+  const emailEl = document.getElementById("userEmail");
   const levelEl = document.getElementById("userLevel");
-  if (nameEl) nameEl.textContent = CurrentUser || "Usuário";
+  if (nameEl) nameEl.textContent = State.profile.username || "Conta não autenticada";
+  if (emailEl) emailEl.textContent = State.profile.email || "Faça login para continuar";
   if (levelEl) {
-    levelEl.textContent = `Nivel ${State.profile.level} • ${State.profile.points} pts • ${State.profile.badges.length} badges`;
+    levelEl.textContent = CurrentUser
+      ? `Nivel ${State.profile.level} • ${State.profile.points} pts • ${State.profile.badges.length} badges`
+      : "Nível 1 • 0 pts";
   }
+
+  setAvatarImage("userAvatarImage", "userAvatarFallback", State.profile.profile_image_url);
 
   const goalsEl = document.getElementById("goalsList");
   if (!goalsEl) return;
+
+  if (!CurrentUser) {
+    goalsEl.innerHTML = `
+      <div class="goal-item">Faça login para salvar progresso e histórico.</div>
+      <div class="goal-item">Seu perfil autenticado libera foto, sessão e ranking persistente.</div>
+    `;
+    return;
+  }
 
   const nextLevelPoints = State.profile.level * 120;
   const remaining = Math.max(0, nextLevelPoints - State.profile.points);
@@ -593,8 +775,12 @@ function setView(name) {
     button.classList.toggle("active", button.dataset.view === name);
   });
 
-  if (name === "curso") {
+  if (name === "inicio") {
+    document.getElementById("viewHome").classList.add("active");
+  } else if (name === "curso") {
     document.getElementById(State.currentModule ? "viewModule" : "viewHome").classList.add("active");
+  } else if (name === "ranking") {
+    document.getElementById("viewRanking").classList.add("active");
   } else if (name === "editor") {
     document.getElementById("viewEditor").classList.add("active");
     setTimeout(() => editorFree.refresh(), 30);
@@ -749,7 +935,6 @@ async function runExerciseCode() {
 
   setOutput("exerciseOutput", '<span class="loading"></span> Executando...');
   const result = await apiPost("/api/execute", {
-    username: CurrentUser,
     context: "exercise",
     exercise_id: State.currentEx?.id,
     code,
@@ -772,7 +957,6 @@ async function checkSolution() {
 
   try {
     const result = await apiPost("/api/check_exercise", {
-      username: CurrentUser,
       code,
       exercise_id: State.currentEx.id,
     });
@@ -916,7 +1100,6 @@ async function runFreeCode() {
   const start = Date.now();
 
   const result = await apiPost("/api/execute", {
-    username: CurrentUser,
     context: "free",
     code,
   });
@@ -1005,7 +1188,6 @@ async function runProjectCode() {
 
   setOutput("projectOutput", '<span class="loading"></span> Executando...');
   const result = await apiPost("/api/execute", {
-    username: CurrentUser,
     context: "project",
     code,
   });
@@ -1045,6 +1227,34 @@ function displayOutput(elId, result) {
   }
 
   el.innerHTML = html;
+}
+
+function setAvatarImage(imageId, fallbackId, imageUrl) {
+  const imageEl = document.getElementById(imageId);
+  const fallbackEl = document.getElementById(fallbackId);
+  if (!imageEl || !fallbackEl) return;
+
+  if (imageUrl) {
+    imageEl.src = imageUrl;
+    imageEl.classList.remove("hidden");
+    fallbackEl.classList.add("hidden");
+    return;
+  }
+
+  imageEl.removeAttribute("src");
+  imageEl.classList.add("hidden");
+  fallbackEl.classList.remove("hidden");
+}
+
+function formatDateTime(raw) {
+  const value = String(raw || "").replace(" ", "T");
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return raw || "";
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(date);
 }
 
 function clearOutput(elId) {

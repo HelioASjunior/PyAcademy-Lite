@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f7; color: #333; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 20px auto; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
+    .header { background: #0f766e; padding: 30px; text-align: center; color: #ffffff; }
+    .content { padding: 30px; line-height: 1.6; }
+    .button { display: inline-block; background: #0f766e; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 20px 0; }
+    .code-box { background: #f1f5f9; padding: 15px; border-radius: 6px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #0f766e; border: 1px dashed #cbd5e1; }
+    .footer { background: #f8fafc; padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }
+    .footer a { color: #0f766e; text-decoration: none; margin: 0 10px; font-weight: 600; }
+    .footer-divider { margin: 15px 0; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 style="margin:0; font-size: 24px;">PythonTrainer</h1>
+    </div>
+    
+    <div class="content">
+      <h2 style="color: #1e293b; margin-top: 0;">Confirme sua conta</h2>
+      <p>Olá! Para ativar sua conta e começar seus treinos, clique no botão abaixo:</p>
+      
+      <div style="text-align: center;">
+        <a href="{{ confirmation_url }}" class="button">Confirmar Conta</a>
+      </div>
+
+      {% if confirmation_code %}
+      <p style="font-size: 14px; color: #64748b;">Se o botão não funcionar, utilize o código de ativação abaixo:</p>
+      <div class="code-box">{{ confirmation_code }}</div>
+      <p style="font-size: 13px;">Ou informe o código em: <a href="{{ confirmation_code_url }}" style="color: #0f766e;">{{ confirmation_code_url }}</a></p>
+      {% endif %}
+
+      <p style="font-size: 13px; color: #94a3b8; margin-top: 30px;">Se você não criou esta conta, pode ignorar este e-mail com segurança.</p>
+    </div>
+
+    <div class="footer">
+      <p style="margin-bottom: 10px;">Enviado por <strong>Hélio Júnior</strong></p>
+      <div class="links">
+        <a href="https://github.com/HelioASjunior" target="_blank">GitHub</a>
+        <a href="https://www.linkedin.com/in/heliojunior1218/" target="_blank">LinkedIn</a>
+      </div>
+      <div class="footer-divider"></div>
+      <p>&copy; 2026 PythonTrainer. Desenvolvido com foco em evolução constante.</p>
+    </div>
+  </div>
+</body>
+</html>

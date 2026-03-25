@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Login | PythonTrainer{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Entrar</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <label>Email ou username</label>
+    {{ form.identifier(class_='input') }}
+    <label>Senha</label>
+    {{ form.password(class_='input') }}
+    <label class="check-row">{{ form.remember() }} Manter sessão</label>
+    {% if captcha_enabled %}
+      {% if captcha_provider == 'turnstile' and turnstile_site_key %}
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-callback="setCaptchaToken"></div>
+      {% elif captcha_provider == 'recaptcha' and recaptcha_site_key %}
+        <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}" data-callback="setCaptchaToken"></div>
+      {% endif %}
+    {% endif %}
+    <input type="hidden" name="captcha_token" id="captcha-token" value="{{ request.form.get('captcha_token', '') }}">
+    <button type="submit" class="btn">Entrar</button>
+  </form>
+  <p><a href="{{ url_for('auth.forgot_password') }}">Esqueci minha senha</a></p>
+  <p><a href="{{ url_for('auth.resend_confirmation') }}">Reenviar confirmação de email</a></p>
+  <p><a href="{{ url_for('auth.confirm_email_code') }}">Confirmar email com codigo</a></p>
+</section>
+{% if captcha_enabled and captcha_provider == 'turnstile' and turnstile_site_key %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% elif captcha_enabled and captcha_provider == 'recaptcha' and recaptcha_site_key %}
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{% endif %}
+<script>
+function setCaptchaToken(token) {
+  document.getElementById("captcha-token").value = token;
+}
+</script>
+{% endblock %}

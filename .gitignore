@@ -1,1 +1,4 @@
 executar_local.txt
+.env
+.env.*
+ACESSO_BANCO_DADOS.md

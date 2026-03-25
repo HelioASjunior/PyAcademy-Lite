@@ -6,7 +6,10 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date
+from pathlib import Path
 from typing import Any
+
+from flask import current_app, has_app_context
 
 from src.config import DB_PATH
 
@@ -15,9 +18,86 @@ def get_conn() -> sqlite3.Connection:
     """PT-BR: Abre uma conexao SQLite configurada para retornar linhas nomeadas.
     EN: Open a SQLite connection configured to return named rows.
     """
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(_get_db_path())
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _get_db_path() -> str:
+    """PT-BR: Resolve o caminho ativo do banco, inclusive em testes.
+    EN: Resolve the active database path, including test overrides.
+    """
+    if has_app_context():
+        return str(Path(current_app.config.get("DB_PATH", DB_PATH)))
+    return str(DB_PATH)
+
+
+def _create_users_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            email TEXT UNIQUE,
+            password_hash TEXT,
+            profile_image TEXT,
+            points INTEGER NOT NULL DEFAULT 0,
+            level INTEGER NOT NULL DEFAULT 1,
+            streak INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
+def _create_user_indexes(conn: sqlite3.Connection) -> None:
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username)")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email) WHERE email IS NOT NULL"
+    )
+
+
+def _users_columns(conn: sqlite3.Connection) -> set[str]:
+    return {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+
+
+def _ensure_users_gamification_columns(conn: sqlite3.Connection) -> None:
+    """PT-BR: Garante colunas de gamificacao sem quebrar schema de autenticacao.
+    EN: Ensure gamification columns without breaking auth-oriented schemas.
+    """
+    columns = _users_columns(conn)
+
+    if "points" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN points INTEGER NOT NULL DEFAULT 0")
+    if "level" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN level INTEGER NOT NULL DEFAULT 1")
+    if "streak" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN streak INTEGER NOT NULL DEFAULT 0")
+
+
+def _table_exists(conn: sqlite3.Connection, table_name: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table_name,),
+    ).fetchone()
+    return bool(row)
+
+
+def _ensure_users_table_schema(conn: sqlite3.Connection) -> None:
+    """PT-BR: Garante um schema de usuarios compativel com autenticacao e gamificacao.
+    EN: Ensure a users schema compatible with authentication and gamification.
+    """
+    exists = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'"
+    ).fetchone()
+    if not exists:
+        _create_users_table(conn)
+        _create_user_indexes(conn)
+        return
+
+    _ensure_users_gamification_columns(conn)
+    _create_user_indexes(conn)
 
 
 def init_db() -> None:
@@ -25,17 +105,9 @@ def init_db() -> None:
     EN: Create required tables and seed the daily challenge.
     """
     with get_conn() as conn:
+        _ensure_users_table_schema(conn)
         conn.executescript(
             """
-            CREATE TABLE IF NOT EXISTS users (
-                username TEXT PRIMARY KEY,
-                points INTEGER NOT NULL DEFAULT 0,
-                level INTEGER NOT NULL DEFAULT 1,
-                streak INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
             CREATE TABLE IF NOT EXISTS exercise_progress (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT NOT NULL,
@@ -88,6 +160,16 @@ def ensure_user(username: str) -> None:
     EN: Ensure the user exists before storing progress.
     """
     with get_conn() as conn:
+        _ensure_users_gamification_columns(conn)
+        existing = conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone()
+        if existing:
+            return
+
+        # Auth schema requires email/password_hash; do not auto-create partial records.
+        columns = _users_columns(conn)
+        if {"email", "password_hash"}.issubset(columns):
+            return
+
         conn.execute(
             """
             INSERT INTO users (username)
@@ -102,33 +184,58 @@ def get_profile(username: str) -> dict[str, Any]:
     """PT-BR: Retorna perfil consolidado com pontos, nivel, tentativas e badges.
     EN: Return a consolidated profile with points, level, attempts, and badges.
     """
-    ensure_user(username)
     with get_conn() as conn:
+        _ensure_users_gamification_columns(conn)
         user = conn.execute(
-            "SELECT username, points, level, streak FROM users WHERE username = ?",
+            "SELECT id, username, email, profile_image, points, level, streak, created_at FROM users WHERE username = ?",
             (username,),
         ).fetchone()
 
-        completed = conn.execute(
-            "SELECT COUNT(*) AS c FROM exercise_progress WHERE username = ? AND completed = 1",
-            (username,),
-        ).fetchone()["c"]
+        if _table_exists(conn, "exercise_progress"):
+            completed = conn.execute(
+                "SELECT COUNT(*) AS c FROM exercise_progress WHERE username = ? AND completed = 1",
+                (username,),
+            ).fetchone()["c"]
+            attempts = conn.execute(
+                "SELECT COALESCE(SUM(attempts), 0) AS c FROM exercise_progress WHERE username = ?",
+                (username,),
+            ).fetchone()["c"]
+        else:
+            completed = 0
+            attempts = 0
 
-        attempts = conn.execute(
-            "SELECT COALESCE(SUM(attempts), 0) AS c FROM exercise_progress WHERE username = ?",
-            (username,),
-        ).fetchone()["c"]
+        if _table_exists(conn, "achievements"):
+            badges = conn.execute(
+                "SELECT badge, description, earned_at FROM achievements WHERE username = ? ORDER BY earned_at DESC",
+                (username,),
+            ).fetchall()
+        else:
+            badges = []
 
-        badges = conn.execute(
-            "SELECT badge, description, earned_at FROM achievements WHERE username = ? ORDER BY earned_at DESC",
-            (username,),
-        ).fetchall()
+    if not user:
+        return {
+            "id": 0,
+            "username": username,
+            "email": "",
+            "profile_image": None,
+            "points": 0,
+            "level": 1,
+            "streak": 0,
+            "created_at": None,
+            "completed_exercises": int(completed),
+            "attempts": int(attempts),
+            "badges": [dict(badge) for badge in badges],
+        }
 
     return {
+        "id": int(user["id"]),
         "username": user["username"],
+        "email": user["email"] or "",
+        "profile_image": user["profile_image"],
         "points": int(user["points"]),
         "level": int(user["level"]),
         "streak": int(user["streak"]),
+        "created_at": user["created_at"],
         "completed_exercises": int(completed),
         "attempts": int(attempts),
         "badges": [dict(badge) for badge in badges],
@@ -197,6 +304,7 @@ def upsert_progress(
     ensure_user(username)
 
     with get_conn() as conn:
+        _ensure_users_gamification_columns(conn)
         current = conn.execute(
             """
             SELECT completed, attempts
@@ -249,9 +357,10 @@ def upsert_progress(
         points = conn.execute(
             "SELECT points FROM users WHERE username = ?",
             (username,),
-        ).fetchone()["points"]
+        ).fetchone()
+        current_points = int(points["points"]) if points else 0
 
-        level = max(1, 1 + int(points) // 120)
+        level = max(1, 1 + int(current_points) // 120)
         conn.execute(
             "UPDATE users SET level = ?, updated_at = CURRENT_TIMESTAMP WHERE username = ?",
             (level, username),
@@ -270,14 +379,16 @@ def evaluate_badges(username: str) -> list[dict[str, Any]]:
     EN: Evaluate unlocked achievements for the user and persist only the new ones.
     """
     with get_conn() as conn:
+        _ensure_users_gamification_columns(conn)
         solved = conn.execute(
             "SELECT COUNT(*) AS c FROM exercise_progress WHERE username = ? AND completed = 1",
             (username,),
         ).fetchone()["c"]
-        points = conn.execute(
+        points_row = conn.execute(
             "SELECT points FROM users WHERE username = ?",
             (username,),
-        ).fetchone()["points"]
+        ).fetchone()
+        points = int(points_row["points"]) if points_row else 0
 
     candidates: list[tuple[str, str, str]] = []
     if solved >= 1:
@@ -309,11 +420,14 @@ def get_ranking(limit: int = 10) -> list[dict[str, Any]]:
     EN: Return a ranking ordered by points and update timestamp.
     """
     with get_conn() as conn:
+        _ensure_users_gamification_columns(conn)
+        columns = _users_columns(conn)
+        order_timestamp = "updated_at" if "updated_at" in columns else "created_at"
         rows = conn.execute(
-            """
+            f"""
             SELECT username, points, level
             FROM users
-            ORDER BY points DESC, updated_at ASC
+            ORDER BY points DESC, {order_timestamp} ASC
             LIMIT ?
             """,
             (max(1, min(limit, 50)),),

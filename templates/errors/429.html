@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Muitas tentativas | PythonTrainer{% endblock %}
+{% block content %}
+<div class="floating-overlay">
+  <section class="floating-card">
+    <h1>Muitas tentativas em pouco tempo</h1>
+    <p>Para proteger sua conta, bloqueamos temporariamente novas tentativas. Aguarde um instante e tente novamente.</p>
+    {% if retry_after %}
+    <p class="floating-meta">Tempo estimado de espera: {{ retry_after }} segundo(s).</p>
+    {% endif %}
+    <div class="floating-actions">
+      <a class="btn" href="{{ request.referrer or url_for('auth.login') }}">Voltar e tentar de novo</a>
+      <a class="btn btn-secondary" href="{{ url_for('auth.forgot_password') }}">Recuperar senha</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

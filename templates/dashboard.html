@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | PythonTrainer{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Dashboard</h1>
+  <p>Bem-vindo, {{ current_user.username }}.</p>
+  <p>Seu e-mail não é exibido publicamente e fica visível apenas para você.</p>
+  {% if profile %}
+    <p><strong>Seu nível:</strong> {{ profile.level }} | <strong>Seus pontos:</strong> {{ profile.points }} XP</p>
+  {% endif %}
+  {% if not current_user.email_confirmed %}
+    <p class="warning">Sua conta ainda não foi confirmada por e-mail.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Ranking Top 10</h2>
+  {% if ranking %}
+    <table>
+      <thead>
+        <tr>
+          <th>Posição</th>
+          <th>Usuário</th>
+          <th>Pontos (XP)</th>
+          <th>Nível</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in ranking %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.points }}</td>
+            <td>{{ user.level }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Ainda não há dados de ranking para exibir.</p>
+  {% endif %}
+</section>
+{% endblock %}
