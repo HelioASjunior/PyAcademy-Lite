@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.python-version
+.git/
+.gitignore
+.vscode/
+.env
+.env.*
+logs/
+instance/
+pythontrainer.db
+pythontrainer.db.bak_*
+ACESSO_BANCO_DADOS.md
+RENDER_DEPLOY_PASSO_A_PASSO.md
