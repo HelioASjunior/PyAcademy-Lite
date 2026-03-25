@@ -133,8 +133,10 @@ def build_database_uri(raw_uri: str, enforce_ssl: bool = False) -> str:
 	uri = raw_uri
 	if uri.startswith("postgres://"):
 		uri = uri.replace("postgres://", "postgresql://", 1)
+	if uri.startswith("postgresql://"):
+		uri = uri.replace("postgresql://", "postgresql+psycopg://", 1)
 
-	if not enforce_ssl or not uri.startswith("postgresql://"):
+	if not enforce_ssl or not uri.startswith("postgresql+psycopg://"):
 		return uri
 
 	parts = urlsplit(uri)
