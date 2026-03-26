@@ -1,1 +1,3 @@
 executar_local.txt
+.env
+*.log
