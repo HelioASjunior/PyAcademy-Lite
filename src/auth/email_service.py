@@ -1,10 +1,13 @@
 """Serviço de e-mail via SMTP padrão (smtplib built-in)."""
 from __future__ import annotations
 
+import logging
 import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+
+log = logging.getLogger(__name__)
 
 
 def _cfg() -> dict:
@@ -20,9 +23,22 @@ def _cfg() -> dict:
 
 def _send(to_email: str, subject: str, html_body: str, text_body: str) -> bool:
     """Envia um e-mail. Retorna True em caso de sucesso."""
+    log.info("[EMAIL] _send() chamado | para=%s | assunto=%s", to_email, subject)
+
     cfg = _cfg()
+    log.debug(
+        "[EMAIL] Configuração | server=%s | port=%s | use_tls=%s | username=%s | sender=%s",
+        cfg["server"], cfg["port"], cfg["use_tls"],
+        cfg["username"] or "<não definido>",
+        cfg["sender"]   or "<não definido>",
+    )
+
     if not cfg["username"] or not cfg["password"]:
-        print(f"[EMAIL] Não configurado. Destinatário: {to_email} | Assunto: {subject}")
+        log.warning(
+            "[EMAIL] Abortado — MAIL_USERNAME ou MAIL_PASSWORD não configurados "
+            "| para=%s | assunto=%s",
+            to_email, subject,
+        )
         return False
 
     msg = MIMEMultipart("alternative")
@@ -34,17 +50,56 @@ def _send(to_email: str, subject: str, html_body: str, text_body: str) -> bool:
     msg.attach(MIMEText(html_body, "html",  "utf-8"))
 
     try:
+        log.info(
+            "[EMAIL] Conectando ao SMTP | server=%s | port=%s",
+            cfg["server"], cfg["port"],
+        )
         with smtplib.SMTP(cfg["server"], cfg["port"], timeout=15) as smtp:
             if cfg["use_tls"]:
+                log.debug("[EMAIL] Enviando EHLO inicial")
                 smtp.ehlo()
+                log.debug("[EMAIL] Iniciando STARTTLS")
                 smtp.starttls()
+                log.debug("[EMAIL] Enviando EHLO pós-TLS")
                 smtp.ehlo()
+
+            log.debug("[EMAIL] Autenticando | username=%s", cfg["username"])
             smtp.login(cfg["username"], cfg["password"])
+            log.debug("[EMAIL] Autenticação bem-sucedida")
+
+            log.info(
+                "[EMAIL] Enviando mensagem | de=%s | para=%s",
+                cfg["sender"], to_email,
+            )
             smtp.sendmail(cfg["sender"], [to_email], msg.as_string())
+
+        log.info("[EMAIL] Mensagem enviada com sucesso | para=%s | assunto=%s", to_email, subject)
         return True
+
+    except smtplib.SMTPAuthenticationError as exc:
+        log.error(
+            "[EMAIL] Falha de autenticação SMTP | username=%s | erro=%s",
+            cfg["username"], exc,
+        )
+    except smtplib.SMTPConnectError as exc:
+        log.error(
+            "[EMAIL] Falha ao conectar ao servidor SMTP | server=%s | port=%s | erro=%s",
+            cfg["server"], cfg["port"], exc,
+        )
+    except smtplib.SMTPServerDisconnected as exc:
+        log.error("[EMAIL] Servidor SMTP desconectou inesperadamente | erro=%s", exc)
+    except smtplib.SMTPException as exc:
+        log.error("[EMAIL] Erro SMTP | erro=%s", exc)
+    except OSError as exc:
+        # Captura "Network is unreachable", timeouts e erros de socket
+        log.error(
+            "[EMAIL] Erro de rede/OS ao conectar | server=%s | port=%s | erro=%s",
+            cfg["server"], cfg["port"], exc,
+        )
     except Exception as exc:
-        print(f"[EMAIL ERRO] {exc}")
-        return False
+        log.exception("[EMAIL] Erro inesperado ao enviar e-mail | erro=%s", exc)
+
+    return False
 
 
 def _layout(content: str) -> str:
