@@ -19,7 +19,6 @@ EXERCISE_BATCH_DIR = EXERCISE_BANK_DIR / "batches"
 DB_PATH = Path(os.getenv("DB_PATH", "/app/data/pythontrainer.db"))
 
 # ─── Aplicação ───────────────────────────────────────────────────────────────
-DEFAULT_USERNAME = "helio"
 EXECUTION_TIMEOUT_SECONDS = 5
 MAX_CODE_LENGTH = 20_000
 HOST = "127.0.0.1"

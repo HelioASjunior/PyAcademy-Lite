@@ -6,7 +6,7 @@ from typing import Any
 from flask import Blueprint, jsonify, render_template, request
 from flask_login import current_user, login_required
 
-from src.config import DEFAULT_USERNAME, EXECUTION_TIMEOUT_SECONDS, MAX_CODE_LENGTH
+from src.config import EXECUTION_TIMEOUT_SECONDS, MAX_CODE_LENGTH
 from src.repositories.progress_repository import (
     get_daily_challenge,
     get_history,
@@ -36,15 +36,6 @@ from src.services.exercise_bank_service import (
 from src.services.feedback_service import friendly_error, suggest_improvements
 
 web = Blueprint("web", __name__)
-
-
-def _resolve_username(raw: str | None) -> str:
-    """Usa o nome fornecido, depois o usuário da sessão, depois o padrão."""
-    if raw and raw.strip():
-        return raw.strip()
-    if current_user.is_authenticated:
-        return current_user.username
-    return DEFAULT_USERNAME
 
 
 # ─── Páginas ─────────────────────────────────────────────────────────────────
@@ -113,9 +104,10 @@ def get_exercise_bank() -> Any:
 # ─── API: execução de código ──────────────────────────────────────────────────
 
 @web.route("/api/execute", methods=["POST"])
+@login_required
 def execute_code() -> Any:
     data       = request.get_json(silent=True) or {}
-    username   = _resolve_username(data.get("username"))
+    username   = current_user.username
     context    = data.get("context", "free")
     exercise_id = data.get("exercise_id")
     code       = (data.get("code") or "").rstrip()
@@ -144,11 +136,12 @@ def execute_code() -> Any:
 
 
 @web.route("/api/check_exercise", methods=["POST"])
+@login_required
 def check_exercise() -> Any:
     data       = request.get_json(silent=True) or {}
     code       = (data.get("code")        or "").rstrip()
     exercise_id = (data.get("exercise_id") or "").strip()
-    username   = _resolve_username(data.get("username"))
+    username   = current_user.username
 
     if not code or not exercise_id:
         return jsonify({"error": "Parametros invalidos"}), 400
@@ -244,11 +237,12 @@ def check_exercise() -> Any:
 
 
 @web.route("/api/check_bank_exercise", methods=["POST"])
+@login_required
 def check_bank_exercise() -> Any:
     data       = request.get_json(silent=True) or {}
     code       = (data.get("code") or "").rstrip()
     uid        = (data.get("exercise_uid") or data.get("exercise_id") or "").strip()
-    username   = _resolve_username(data.get("username"))
+    username   = current_user.username
 
     if not code or not uid:
         return jsonify({"error": "Parametros invalidos"}), 400
@@ -335,17 +329,17 @@ def get_hint(exercise_id: str) -> Any:
 
 
 @web.route("/api/profile")
+@login_required
 def api_profile() -> Any:
-    username = _resolve_username(request.args.get("username"))
-    return jsonify(get_profile(username))
+    return jsonify(get_profile(current_user.username))
 
 
 @web.route("/api/history")
+@login_required
 def api_history() -> Any:
-    username = _resolve_username(request.args.get("username"))
-    context  = request.args.get("context")
-    limit    = int(request.args.get("limit", 25))
-    return jsonify(get_history(username, limit=limit, context=context))
+    context = request.args.get("context")
+    limit   = int(request.args.get("limit", 25))
+    return jsonify(get_history(current_user.username, limit=limit, context=context))
 
 
 @web.route("/api/ranking")
