@@ -19,6 +19,7 @@ def get_conn() -> sqlite3.Connection:
 
 def init_db() -> None:
     """Cria todas as tabelas e índices necessários."""
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_conn() as conn:
         conn.executescript(
             """
