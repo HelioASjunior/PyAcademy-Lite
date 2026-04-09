@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}PythonTrainer{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:      #1e1e1e;
+      --bg-darker:    #141414;
+      --bg-panel:     #252526;
+      --bg-panel2:    #2d2d30;
+      --border:       #333;
+      --border-light: #454545;
+      --text-primary: #d4d4d4;
+      --text-secondary:#9d9d9d;
+      --accent:       #4ec9b0;
+      --accent-dark:  #3aaa93;
+      --success:      #4ead4e;
+      --success-bg:   #1a2e1a;
+      --error:        #e05252;
+      --error-bg:     #2e1a1a;
+      --warning:      #cca700;
+      --warning-bg:   #2e2a1a;
+      --radius:       6px;
+      --radius-lg:    10px;
+      --shadow:       0 8px 32px rgba(0,0,0,0.5);
+      --font-ui:      'Inter', system-ui, sans-serif;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background: var(--bg-darker);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    /* ── Brand ── */
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      text-decoration: none;
+    }
+    .auth-brand .brand-icon { font-size: 28px; }
+    .auth-brand .brand-name {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: 0.3px;
+    }
+    .auth-brand .brand-name strong { color: var(--accent); font-weight: 700; }
+
+    /* ── Card ── */
+    .auth-card {
+      width: min(100%, 440px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-card h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .auth-card .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Formulário ── */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .form-group input {
+      width: 100%;
+      background: var(--bg-darker);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: var(--font-ui);
+      transition: border-color .15s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-group input::placeholder { color: var(--text-secondary); }
+
+    /* ── Botões ── */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #1e1e1e;
+      border: none;
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      display: inline-block;
+      background: var(--bg-panel2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Flash messages ── */
+    .flash-list { margin-bottom: 16px; list-style: none; }
+    .flash-item {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .flash-item.error   { background: var(--error-bg);   color: var(--error);   border-left: 3px solid var(--error); }
+    .flash-item.success { background: var(--success-bg); color: var(--success); border-left: 3px solid var(--success); }
+    .flash-item.warning { background: var(--warning-bg); color: var(--warning); border-left: 3px solid var(--warning); }
+
+    /* ── Links ── */
+    .auth-links {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .auth-links a { color: var(--accent); text-decoration: none; }
+    .auth-links a:hover { text-decoration: underline; }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── reCAPTCHA wrapper ── */
+    .recaptcha-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0 8px;
+      transform: scale(0.95);
+      transform-origin: center;
+    }
+
+    /* ── Hint text ── */
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body{% block body_attrs %}{% endblock %}>
+
+  <a href="/" class="auth-brand">
+    <span class="brand-icon">🐍</span>
+    <span class="brand-name">Python<strong>Trainer</strong></span>
+  </a>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flash-list" style="width:min(100%,440px)">
+      {% for category, message in messages %}
+        <li class="flash-item {{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% endwith %}
+
+  <div class="auth-card">
+    {% block content %}{% endblock %}
+  </div>
+
+</body>
+</html>

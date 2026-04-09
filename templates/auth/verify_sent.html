@@ -1,0 +1,36 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Verifique seu e-mail — PythonTrainer{% endblock %}
+
+{% block content %}
+<div style="text-align:center">
+  <div style="font-size:52px;margin-bottom:16px">📧</div>
+  <h1 style="margin-bottom:8px">Verifique seu e-mail</h1>
+  <p class="auth-subtitle">
+    Enviamos um link de ativação para
+    {% if email %}
+      <strong style="color:var(--accent)">{{ email }}</strong>.
+    {% else %}
+      o e-mail informado.
+    {% endif %}
+    Clique no link para ativar sua conta.
+  </p>
+  <p style="color:var(--text-secondary);font-size:13px;margin-top:16px">
+    Não recebeu? Verifique a caixa de spam ou reenvie o e-mail abaixo.
+  </p>
+</div>
+
+<div style="margin-top:24px">
+  {% if email %}
+  <form method="POST" action="{{ url_for('auth.resend_verification') }}">
+    <input type="hidden" name="email" value="{{ email }}" />
+    <button type="submit" class="btn-primary">
+      <i class="fa fa-redo"></i> Reenviar e-mail de verificação
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="auth-links">
+  <span><a href="{{ url_for('auth.login') }}">← Voltar para o login</a></span>
+</div>
+{% endblock %}

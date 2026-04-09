@@ -1,0 +1,31 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}
+  {% if success %}Conta verificada{% else %}Link inválido{% endif %} — PythonTrainer
+{% endblock %}
+
+{% block content %}
+<div style="text-align:center">
+  {% if success %}
+    <div style="font-size:52px;margin-bottom:16px">✅</div>
+    <h1 style="margin-bottom:8px">Conta verificada!</h1>
+    <p class="auth-subtitle">Sua conta foi ativada com sucesso. Faça login para começar a aprender.</p>
+    <div style="margin-top:24px">
+      <a href="{{ url_for('auth.login') }}" class="btn-primary" style="display:inline-block;text-decoration:none">
+        <i class="fa fa-sign-in-alt"></i> Ir para o login
+      </a>
+    </div>
+  {% else %}
+    <div style="font-size:52px;margin-bottom:16px">❌</div>
+    <h1 style="margin-bottom:8px">Link inválido ou expirado</h1>
+    <p class="auth-subtitle">
+      Este link de verificação não é válido ou já expirou (24 horas).<br>
+      Solicite um novo link pelo formulário abaixo.
+    </p>
+    <div style="margin-top:24px">
+      <a href="{{ url_for('auth.verify_sent') }}" class="btn-secondary" style="display:inline-block;text-decoration:none">
+        <i class="fa fa-redo"></i> Reenviar verificação
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

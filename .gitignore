@@ -1,3 +1,63 @@
-executar_local.txt
+# ─── Ambiente e segredos ────────────────────────────────────────────────────
 .env
+*.env
+.env.*
+!.env.example
+
+# ─── Banco de dados ──────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Deploy (contém instruções sensíveis — não versionar) ────────────────────
+DEPLOY.txt
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# ─── Ambientes virtuais ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+.virtualenv/
+
+# ─── Distribuição ────────────────────────────────────────────────────────────
+*.egg-info/
+dist/
+build/
+
+# ─── IDE / Editor ────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
 *.log
+logs/
+
+# ─── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Instruções locais ───────────────────────────────────────────────────────
+executar_local.txt
+
+# ─── Testes / cobertura ──────────────────────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+
+# ─── Claude Code (settings e memória locais) ─────────────────────────────────
+.claude/
+
+# ─── Arquivos soltos do pip install no Windows (pip install pkg>=x.y.z) ──────
+=*

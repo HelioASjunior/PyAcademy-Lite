@@ -24,14 +24,14 @@
 </head>
 <body>
 
-<div id="userModal" class="user-modal-overlay hidden">
-  <div class="user-modal-card">
-    <h2><i class="fa fa-user"></i> Bem-vindo ao PythonTrainer</h2>
-    <p>Digite seu nome para salvar seu progresso pessoal.</p>
-    <form id="userForm" class="user-form">
-      <input id="userNameInput" type="text" maxlength="40" placeholder="Seu nome" autocomplete="name" required />
-      <button type="submit" class="btn-primary">Entrar</button>
-    </form>
+<!-- Banner de consentimento de cookies -->
+<div id="cookieBanner" class="cookie-banner" style="display:none" role="complementary" aria-label="Aviso de cookies">
+  <div class="cookie-content">
+    <span>
+      🍪 Usamos cookies essenciais para salvar seu progresso e manter sua sessão.
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--accent)">Saiba mais</a>
+    </span>
+    <button class="btn-cookie-accept" onclick="acceptCookies()">Aceitar</button>
   </div>
 </div>
 
@@ -42,6 +42,9 @@
     <span class="brand-name">Python<strong>Trainer</strong></span>
   </div>
   <nav class="header-nav">
+    <button class="nav-btn" data-view="menu" onclick="setView('menu')">
+      <i class="fa fa-house"></i> Menu
+    </button>
     <button class="nav-btn active" data-view="curso" onclick="setView('curso')">
       <i class="fa fa-book"></i> Curso
     </button>
@@ -53,6 +56,9 @@
     </button>
     <button class="nav-btn" data-view="banco" onclick="setView('banco')">
       <i class="fa fa-database"></i> Banco de Desafios
+    </button>
+    <button class="nav-btn nav-btn-ranking" data-view="ranking" onclick="setView('ranking')">
+      <i class="fa fa-trophy"></i> Rankings
     </button>
   </nav>
   <div class="header-progress" id="headerProgress">
@@ -72,11 +78,11 @@
     <div class="sidebar-user-panel" id="sidebarUserPanel">
       <div class="user-avatar"><i class="fa fa-user-graduate"></i></div>
       <div class="user-meta">
-        <div class="user-name" id="userName">Hélio Júnior</div>
+        <div class="user-name" id="userName">{{ current_user.display_name }}</div>
         <div class="user-level" id="userLevel">Nível 1 • 0 pts</div>
-        <button class="btn-user-switch" onclick="promptUserChange()" title="Trocar usuário">
-          <i class="fa fa-right-left"></i> Trocar
-        </button>
+        <a href="{{ url_for('auth.logout') }}" class="btn-user-switch" title="Sair da conta">
+          <i class="fa fa-sign-out-alt"></i> Sair
+        </a>
       </div>
     </div>
 
@@ -549,7 +555,52 @@
       </div>
     </div>
 
+    <!-- ══ VIEW: RANKING ══ -->
+    <div id="viewRanking" class="view">
+      <div class="ranking-page-header">
+        <div>
+          <h2><i class="fa fa-trophy"></i> Ranking Global</h2>
+          <p>Os melhores alunos da plataforma. Complete exercícios e suba no ranking!</p>
+        </div>
+        <button class="btn-icon" onclick="loadLeaderboard()" title="Atualizar ranking">
+          <i class="fa fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <!-- Pódio top 3 -->
+      <div class="podium-wrap" id="podiumWrap">
+        <div class="podium-loading"><i class="fa fa-spinner fa-spin"></i> Carregando ranking...</div>
+      </div>
+
+      <!-- Leaderboard completo -->
+      <div class="leaderboard-wrap" id="leaderboardWrap"></div>
+
+      <!-- Mensagem de incentivo quando ranking vazio -->
+      <div id="rankingEmptyMsg" class="ranking-empty hidden">
+        <div style="font-size:48px">🏆</div>
+        <h3>O ranking ainda está vazio!</h3>
+        <p>Seja o primeiro — complete exercícios e ganhe pontos para aparecer aqui.</p>
+        <button class="btn-primary" onclick="setView('curso')" style="margin-top:16px;width:auto;padding:10px 24px">
+          <i class="fa fa-play"></i> Começar agora
+        </button>
+      </div>
+    </div>
+
   </main>
+</div>
+
+<!-- ═══════════════════════ PROFILE MODAL ═══════════════════════ -->
+<div id="profileModal" class="modal-overlay hidden" onclick="closeProfileModal(event)">
+  <div class="profile-modal-card" id="profileModalCard" role="dialog" aria-modal="true" aria-label="Perfil do usuário">
+    <button class="modal-close-btn" onclick="closeProfileModal()" aria-label="Fechar">
+      <i class="fa fa-times"></i>
+    </button>
+    <div id="profileModalContent">
+      <div style="text-align:center;padding:40px;color:var(--text-secondary)">
+        <i class="fa fa-spinner fa-spin" style="font-size:24px"></i>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ═══════════════════════ TOAST NOTIFICATION ═══════════════════════ -->
@@ -564,6 +615,28 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/anyword-hint.min.js"></script>
+<!-- Dados do usuário autenticado injetados pelo servidor -->
+<script>
+  window.__INITIAL_USER__    = {{ current_user.username    | tojson }};
+  window.__INITIAL_DISPLAY__ = {{ current_user.display_name | tojson }};
+</script>
+
 <script src="/static/js/app.js"></script>
+
+<script>
+  // ── Consentimento de cookies ────────────────────────────────────────────
+  (function () {
+    if (!localStorage.getItem("pt_cookies_ok")) {
+      var banner = document.getElementById("cookieBanner");
+      if (banner) banner.style.display = "flex";
+    }
+  })();
+
+  function acceptCookies() {
+    localStorage.setItem("pt_cookies_ok", "1");
+    var banner = document.getElementById("cookieBanner");
+    if (banner) banner.style.display = "none";
+  }
+</script>
 </body>
 </html>

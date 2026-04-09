@@ -1,0 +1,80 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Criar conta — PythonTrainer{% endblock %}
+
+{% block extra_head %}
+{% if site_key %}
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<h1><i class="fa fa-user-plus" style="color:var(--accent);margin-right:8px"></i>Criar conta</h1>
+<p class="auth-subtitle">Cadastre-se para salvar seu progresso e aparecer no ranking.</p>
+
+<form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+
+  <div class="form-group">
+    <label for="username">Nome de usuário</label>
+    <input
+      type="text" id="username" name="username"
+      value="{{ prefill.get('username', '') }}"
+      placeholder="meu_usuario" maxlength="40"
+      autocomplete="username" required autofocus
+    />
+    <p class="field-hint">Letras, números, _ e -. Será usado no ranking.</p>
+  </div>
+
+  <div class="form-group">
+    <label for="display_name">Nome de exibição</label>
+    <input
+      type="text" id="display_name" name="display_name"
+      value="{{ prefill.get('display_name', '') }}"
+      placeholder="Seu Nome Completo" maxlength="60"
+      autocomplete="name" required
+    />
+    <p class="field-hint">Nome que aparecerá no seu perfil.</p>
+  </div>
+
+  <div class="form-group">
+    <label for="email">E-mail</label>
+    <input
+      type="email" id="email" name="email"
+      value="{{ prefill.get('email', '') }}"
+      placeholder="seu@email.com"
+      autocomplete="email" required
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="password">Senha</label>
+    <input
+      type="password" id="password" name="password"
+      placeholder="Mínimo 8 caracteres"
+      autocomplete="new-password" required
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="confirm_password">Confirmar senha</label>
+    <input
+      type="password" id="confirm_password" name="confirm_password"
+      placeholder="Repita a senha"
+      autocomplete="new-password" required
+    />
+  </div>
+
+  {% if site_key %}
+  <div class="recaptcha-wrap">
+    <div class="g-recaptcha" data-sitekey="{{ site_key }}"></div>
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn-primary">
+    <i class="fa fa-user-check"></i> Criar conta
+  </button>
+</form>
+
+<div class="auth-links">
+  <span>Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></span>
+</div>
+{% endblock %}

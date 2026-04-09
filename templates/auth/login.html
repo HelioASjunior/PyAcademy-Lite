@@ -1,0 +1,75 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Login — PythonTrainer{% endblock %}
+
+{% block body_attrs %} class="auth-login-page"{% endblock %}
+
+{% block extra_head %}
+<style>
+  body.auth-login-page {
+    min-height: 100vh;
+    background:
+      linear-gradient(rgba(6, 10, 18, 0.66), rgba(6, 10, 18, 0.72)),
+      url("{{ url_for('auth.login_background') }}") center center / cover no-repeat fixed;
+  }
+
+  body.auth-login-page .auth-brand,
+  body.auth-login-page .flash-list {
+    position: relative;
+    z-index: 1;
+  }
+
+  body.auth-login-page .auth-card {
+    background: rgba(20, 20, 20, 0.82);
+    backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1><i class="fa fa-lock" style="color:var(--accent);margin-right:8px"></i>Entrar</h1>
+<p class="auth-subtitle">Acesse sua conta para continuar aprendendo.</p>
+
+<form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+  <input type="hidden" name="next" value="{{ next }}" />
+
+  <div class="form-group">
+    <label for="email">E-mail</label>
+    <input
+      type="email" id="email" name="email"
+      placeholder="seu@email.com"
+      autocomplete="email" required autofocus
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="password">Senha</label>
+    <input
+      type="password" id="password" name="password"
+      placeholder="••••••••"
+      autocomplete="current-password" required
+    />
+  </div>
+
+  <button type="submit" class="btn-primary">
+    <i class="fa fa-sign-in-alt"></i> Entrar
+  </button>
+</form>
+
+{% if unverified_email %}
+<div style="margin-top:16px;padding:12px;background:var(--warning-bg);border-radius:var(--radius);border-left:3px solid var(--warning);font-size:13px;color:var(--warning)">
+  Conta não verificada.
+  <form method="POST" action="{{ url_for('auth.resend_verification') }}" style="display:inline">
+    <input type="hidden" name="email" value="{{ unverified_email }}" />
+    <button type="submit" style="background:none;border:none;color:var(--accent);cursor:pointer;text-decoration:underline;font-size:13px;padding:0">
+      Reenviar e-mail de verificação
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<div class="auth-links">
+  <span><a href="{{ url_for('auth.forgot_password') }}">Esqueci minha senha</a></span>
+  <span>Não tem conta? <a href="{{ url_for('auth.register') }}">Criar conta</a></span>
+</div>
+{% endblock %}

@@ -3,6 +3,49 @@
 
 let CurrentUser = "";
 
+/* ═══════════════════════════════════════════════════════════════
+   CATÁLOGO DE BADGES
+   ═══════════════════════════════════════════════════════════════ */
+const BADGE_CATALOG = [
+  // ── Exercícios ─────────────────────────────────────────────
+  { id: "primeiro_passo",         icon: "🐣", name: "Primeiro Passo",   desc: "Concluiu o 1º exercício.",   rarity: "common",    tip: "Complete 1 exercício" },
+  { id: "cinco_exercicios",       icon: "⚡", name: "Em Ritmo",         desc: "Concluiu 5 exercícios.",     rarity: "common",    tip: "Complete 5 exercícios" },
+  { id: "dez_exercicios",         icon: "🔥", name: "Ritmo Forte",      desc: "Concluiu 10 exercícios.",    rarity: "uncommon",  tip: "Complete 10 exercícios" },
+  { id: "vinte_cinco_exercicios", icon: "💪", name: "Determinado",      desc: "Concluiu 25 exercícios.",    rarity: "uncommon",  tip: "Complete 25 exercícios" },
+  { id: "cinquenta_exercicios",   icon: "🏆", name: "Persistente",      desc: "Concluiu 50 exercícios.",    rarity: "rare",      tip: "Complete 50 exercícios" },
+  { id: "cem_exercicios",         icon: "👑", name: "Centurião",        desc: "Concluiu 100 exercícios.",   rarity: "epic",      tip: "Complete 100 exercícios" },
+  // ── Pontos ─────────────────────────────────────────────────
+  { id: "cem_pontos",             icon: "💯", name: "Centenário",       desc: "Atingiu 100 pontos.",        rarity: "common",    tip: "Alcance 100 pontos" },
+  { id: "duzentos_pontos",        icon: "🚀", name: "Escalador",        desc: "Atingiu 250 pontos.",        rarity: "uncommon",  tip: "Alcance 250 pontos" },
+  { id: "quinhentos_pontos",      icon: "💎", name: "Elite",            desc: "Atingiu 500 pontos.",        rarity: "rare",      tip: "Alcance 500 pontos" },
+  { id: "mil_pontos",             icon: "🌟", name: "Mestre Python",    desc: "Atingiu 1000 pontos.",       rarity: "legendary", tip: "Alcance 1000 pontos" },
+];
+
+const BADGE_MAP = Object.fromEntries(BADGE_CATALOG.map((b) => [b.id, b]));
+
+const LEVEL_TITLES = [
+  "", "Iniciante", "Aprendiz", "Praticante", "Desenvolvedor",
+  "Pleno", "Sênior", "Expert", "Mestre", "Lenda", "Deus do Python",
+];
+
+function getLevelTitle(level) {
+  return LEVEL_TITLES[Math.min(level, LEVEL_TITLES.length - 1)] || "Guru";
+}
+
+const AVATAR_COLORS = ["#4ec9b0","#569cd6","#c586c0","#ce9178","#dcdcaa","#6a9955","#e87d3e"];
+
+function avatarColor(username) {
+  let h = 0;
+  for (let i = 0; i < (username || "u").length; i++) {
+    h = (h * 31 + (username || "u").charCodeAt(i)) & 0x7fffffff;
+  }
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function avatarLetter(name) {
+  return (name || "?")[0].toUpperCase();
+}
+
 const State = {
   modules: [],
   projects: [],
@@ -94,13 +137,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function ensureCurrentUser() {
+  // Prioridade: usuário autenticado injetado pelo servidor
+  if (window.__INITIAL_USER__) {
+    CurrentUser = window.__INITIAL_USER__;
+    localStorage.setItem("pt_current_user", CurrentUser);
+    return;
+  }
+  // Fallback: localStorage (não deve acontecer se o login estiver ativo)
   const saved = localStorage.getItem("pt_current_user");
   if (saved && saved.trim()) {
     CurrentUser = saved.trim();
     return;
   }
-
-  CurrentUser = await askUserName();
+  CurrentUser = window.__INITIAL_USER__ || "usuario";
   localStorage.setItem("pt_current_user", CurrentUser);
 }
 
@@ -292,16 +341,31 @@ async function loadDailyChallenge() {
 }
 
 async function loadRanking() {
-  const ranking = await apiGet("/api/ranking?limit=5");
+  const ranking = await apiGet("/api/leaderboard?limit=5");
   const box = document.getElementById("rankingBox");
   if (!box) return;
   if (!ranking.length) {
-    box.innerHTML = "Ranking vazio por enquanto.";
+    box.innerHTML = '<p style="color:var(--text-secondary);font-size:13px">Nenhum usuário no ranking ainda.<br>Cadastre-se e complete exercícios!</p>';
     return;
   }
-  box.innerHTML = ranking
-    .map((row, i) => `<div class="ranking-row"><span>#${i + 1} ${escHtml(row.username)}</span><strong>${row.points} pts</strong></div>`)
-    .join("");
+  const medals = ["🥇","🥈","🥉"];
+  box.innerHTML = ranking.map((row, i) => {
+    const badgeIcons = (row.badges || []).slice(0, 3)
+      .map((b) => BADGE_MAP[b.badge]?.icon || "").join("");
+    return `
+      <div class="ranking-row" style="cursor:pointer" onclick="openProfileModal('${escHtml(row.username)}')">
+        <span>${medals[i] || "#" + (i+1)} ${escHtml(row.display_name || row.username)}</span>
+        <span style="display:flex;align-items:center;gap:6px">
+          ${badgeIcons ? `<span style="font-size:13px">${badgeIcons}</span>` : ""}
+          <strong>${row.points} pts</strong>
+        </span>
+      </div>`;
+  }).join("") + `
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn-secondary" onclick="setView('ranking')" style="font-size:12px;padding:6px 14px">
+        <i class="fa fa-trophy"></i> Ver ranking completo
+      </button>
+    </div>`;
 }
 
 async function loadHistory() {
@@ -504,11 +568,18 @@ async function checkBankSolution() {
 }
 
 function renderUserPanel() {
-  const nameEl = document.getElementById("userName");
+  const nameEl  = document.getElementById("userName");
   const levelEl = document.getElementById("userLevel");
-  if (nameEl) nameEl.textContent = CurrentUser || "Usuário";
+  const displayName = window.__INITIAL_DISPLAY__ || CurrentUser || "Usuário";
+
+  if (nameEl) {
+    nameEl.textContent = displayName;
+    nameEl.style.cursor = "pointer";
+    nameEl.title = "Ver meu perfil";
+    nameEl.onclick = () => openProfileModal(CurrentUser);
+  }
   if (levelEl) {
-    levelEl.textContent = `Nivel ${State.profile.level} • ${State.profile.points} pts • ${State.profile.badges.length} badges`;
+    levelEl.textContent = `Nv.${State.profile.level} · ${State.profile.points} pts · ${State.profile.badges.length} 🏅`;
   }
 
   const goalsEl = document.getElementById("goalsList");
@@ -518,9 +589,9 @@ function renderUserPanel() {
   const remaining = Math.max(0, nextLevelPoints - State.profile.points);
 
   goalsEl.innerHTML = `
-    <div class="goal-item">Exercicios concluidos: ${State.profile.completed_exercises}</div>
-    <div class="goal-item">Pontos para proximo nivel: ${remaining}</div>
-    <div class="goal-item">Badges conquistadas: ${State.profile.badges.length}</div>
+    <div class="goal-item">✅ Exercícios concluídos: <strong>${State.profile.completed_exercises}</strong></div>
+    <div class="goal-item">⬆️ Pts para próx. nível: <strong>${remaining}</strong></div>
+    <div class="goal-item">🏅 Conquistas: <strong>${State.profile.badges.length}/${BADGE_CATALOG.length}</strong></div>
   `;
 }
 
@@ -588,12 +659,18 @@ function isModuleDone(moduleId) {
 
 function setView(name) {
   State.currentView = name;
-  document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === name);
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+
+  // "menu" e "curso" ambos ativam botão "curso" quando módulo está aberto
+  const navTarget = name === "menu" ? "menu" : name;
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.view === navTarget);
   });
 
-  if (name === "curso") {
+  if (name === "menu") {
+    // Vai sempre para o Home, independente de módulo aberto
+    document.getElementById("viewHome").classList.add("active");
+  } else if (name === "curso") {
     document.getElementById(State.currentModule ? "viewModule" : "viewHome").classList.add("active");
   } else if (name === "editor") {
     document.getElementById("viewEditor").classList.add("active");
@@ -609,6 +686,9 @@ function setView(name) {
   } else if (name === "projeto-ativo") {
     document.getElementById("viewProject").classList.add("active");
     setTimeout(() => editorProject.refresh(), 30);
+  } else if (name === "ranking") {
+    document.getElementById("viewRanking").classList.add("active");
+    loadLeaderboard();
   }
 }
 
@@ -802,7 +882,11 @@ async function checkSolution() {
     }
 
     if (result.new_badges && result.new_badges.length > 0) {
-      showToast(`Nova badge: ${result.new_badges[0].title || result.new_badges[0].badge}`, "success");
+      result.new_badges.forEach((nb) => {
+        const meta = BADGE_MAP[nb.badge];
+        const icon = meta?.icon || "🏅";
+        showToast(`${icon} Nova conquista: ${nb.title || meta?.name || nb.badge}`, "success");
+      });
     }
 
     renderModuleList();
@@ -1138,4 +1222,238 @@ function escHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LEADERBOARD
+   ═══════════════════════════════════════════════════════════════ */
+
+async function loadLeaderboard() {
+  const podiumEl   = document.getElementById("podiumWrap");
+  const lbEl       = document.getElementById("leaderboardWrap");
+  const emptyEl    = document.getElementById("rankingEmptyMsg");
+  if (!podiumEl) return;
+
+  podiumEl.innerHTML = '<div class="podium-loading"><i class="fa fa-spinner fa-spin"></i> Carregando...</div>';
+  if (lbEl) lbEl.innerHTML = "";
+  if (emptyEl) emptyEl.classList.add("hidden");
+
+  try {
+    const data = await apiGet("/api/leaderboard?limit=50");
+    if (!data || data.length === 0) {
+      podiumEl.innerHTML = "";
+      if (emptyEl) emptyEl.classList.remove("hidden");
+      return;
+    }
+    renderPodium(podiumEl, data.slice(0, 3));
+    if (lbEl) renderLeaderboardTable(lbEl, data);
+  } catch (err) {
+    podiumEl.innerHTML = `<div class="podium-loading" style="color:var(--error)">Erro ao carregar ranking.</div>`;
+  }
+}
+
+function renderPodium(container, top3) {
+  // Ordem visual: 2º, 1º, 3º (pódio clássico)
+  const order  = [top3[1], top3[0], top3[2]].filter(Boolean);
+  const classes = top3[1] ? ["p2","p1","p3"] : ["p1"];
+  const medals  = ["🥈","🥇","🥉"];
+  const baseNums = ["2","1","3"];
+
+  const slots = order.map((user, vi) => {
+    const cls  = classes[vi];
+    const medal = medals[vi];
+    const base  = baseNums[vi];
+    const color = avatarColor(user.username);
+    const letter = avatarLetter(user.display_name);
+    const badgeIcons = (user.badges || []).slice(0, 3)
+      .map((b) => BADGE_MAP[b.badge]?.icon || "🏅").join("");
+
+    return `
+      <div class="podium-slot ${cls}" onclick="openProfileModal('${escHtml(user.username)}')">
+        <div class="podium-medal">${medal}</div>
+        <div class="podium-avatar" style="background:${color}">${escHtml(letter)}</div>
+        <div class="podium-name">${escHtml(user.display_name)}</div>
+        <div class="podium-points">${user.points} pts</div>
+        <div class="podium-level">Nv.${user.level} · ${getLevelTitle(user.level)}</div>
+        ${badgeIcons ? `<div style="font-size:14px;line-height:1">${badgeIcons}</div>` : ""}
+        <div class="podium-base">${escHtml(base)}</div>
+      </div>`;
+  });
+
+  container.innerHTML = `<div style="display:flex;justify-content:center;align-items:flex-end;gap:12px;width:100%">${slots.join("")}</div>`;
+}
+
+function renderLeaderboardTable(container, data) {
+  if (!data.length) { container.innerHTML = ""; return; }
+
+  const rows = data.map((user, idx) => {
+    const pos     = idx + 1;
+    const isMe    = user.username === CurrentUser;
+    const color   = avatarColor(user.username);
+    const letter  = avatarLetter(user.display_name);
+    const rankCls = pos === 1 ? "top1" : pos === 2 ? "top2" : pos === 3 ? "top3" : "";
+
+    // XP progress dentro do nível atual
+    const levelBase  = (user.level - 1) * 120;
+    const levelNext  = user.level * 120;
+    const xpPct      = Math.min(100, Math.round(((user.points - levelBase) / (levelNext - levelBase)) * 100));
+
+    // Badges mini (máx 4 ícones + contador)
+    const earned     = user.badges || [];
+    const show       = earned.slice(0, 4);
+    const extra      = earned.length - show.length;
+    const badgeHtml  = show.map((b) => {
+      const meta = BADGE_MAP[b.badge];
+      return meta ? `<span class="lb-badge-icon" title="${escHtml(meta.name)}">${meta.icon}</span>` : "";
+    }).join("") + (extra > 0 ? `<span class="lb-badge-more">+${extra}</span>` : "");
+
+    return `
+      <div class="leaderboard-row${isMe ? " lb-mine" : ""}"
+           onclick="openProfileModal('${escHtml(user.username)}')">
+        <div class="lb-rank ${rankCls}">${pos <= 3 ? ["🥇","🥈","🥉"][pos-1] : pos}</div>
+        <div class="lb-avatar" style="background:${color}">${escHtml(letter)}</div>
+        <div class="lb-info">
+          <div class="lb-display-name">
+            ${escHtml(user.display_name)}
+            ${isMe ? '<span class="lb-you-tag">Você</span>' : ""}
+          </div>
+          <div class="lb-username-sub">@${escHtml(user.username)} · ${escHtml(getLevelTitle(user.level))}</div>
+        </div>
+        <div class="lb-badges-mini">${badgeHtml}</div>
+        <div class="lb-pts-wrap">
+          <div class="lb-pts">${user.points} pts</div>
+          <div class="lb-xp-mini"><div class="lb-xp-mini-fill" style="width:${xpPct}%"></div></div>
+        </div>
+      </div>`;
+  });
+
+  container.innerHTML = rows.join("");
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROFILE MODAL
+   ═══════════════════════════════════════════════════════════════ */
+
+async function openProfileModal(username) {
+  const overlay = document.getElementById("profileModal");
+  const content = document.getElementById("profileModalContent");
+  if (!overlay || !content) return;
+
+  overlay.classList.remove("hidden");
+  content.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-secondary)">
+    <i class="fa fa-spinner fa-spin" style="font-size:24px"></i>
+  </div>`;
+
+  try {
+    const profile = await apiGet(`/api/profile?username=${encodeURIComponent(username)}`);
+    content.innerHTML = buildProfileHTML(profile);
+  } catch (err) {
+    content.innerHTML = `<div style="text-align:center;padding:24px;color:var(--error)">
+      Não foi possível carregar o perfil.
+    </div>`;
+  }
+}
+
+function closeProfileModal(event) {
+  if (event && event.target !== document.getElementById("profileModal")) return;
+  document.getElementById("profileModal")?.classList.add("hidden");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.getElementById("profileModal")?.classList.add("hidden");
+});
+
+function buildProfileHTML(p) {
+  const color  = avatarColor(p.username);
+  const letter = avatarLetter(p.display_name || p.username);
+  const lvl    = p.level || 1;
+  const pts    = p.points || 0;
+  const earned = new Set((p.badges || []).map((b) => b.badge));
+
+  // XP bar
+  const lvlBase = (lvl - 1) * 120;
+  const lvlNext = lvl * 120;
+  const xpPct   = pts < lvlNext
+    ? Math.min(100, Math.round(((pts - lvlBase) / (lvlNext - lvlBase)) * 100))
+    : 100;
+  const ptsLeft = Math.max(0, lvlNext - pts);
+
+  // Taglines por nível
+  const taglines = [
+    "","Cada linha de código é um passo em frente. Continue!",
+    "Você já está além dos iniciantes — só não pare!",
+    "A prática constante separa os bons dos ótimos.",
+    "Você pensa como um desenvolvedor. Impressionante!",
+    "Poucas pessoas chegam até aqui. Você é um deles.",
+    "Seu código fala por você. Continue evoluindo.",
+    "Expert de verdade. A comunidade te admira!",
+    "Mestre do Python — ensine alguém agora! 🎓",
+    "Uma lenda viva da plataforma. 🐍",
+    "Você transcendeu. Deus do Python! 🌟",
+  ];
+  const tagline = taglines[Math.min(lvl, taglines.length - 1)];
+
+  // Badge grid
+  const badgeCardsHTML = BADGE_CATALOG.map((meta) => {
+    const isEarned = earned.has(meta.id);
+    const earnedData = (p.badges || []).find((b) => b.badge === meta.id);
+    const dateStr = earnedData
+      ? new Date(earnedData.earned_at).toLocaleDateString("pt-BR")
+      : "";
+    return `
+      <div class="badge-card ${isEarned ? "earned rarity-" + meta.rarity : "locked"}"
+           title="${escHtml(isEarned ? meta.desc + (dateStr ? " (" + dateStr + ")" : "") : "🔒 " + meta.tip)}">
+        <div class="badge-card-icon">${isEarned ? meta.icon : "🔒"}</div>
+        <div class="badge-card-name">${escHtml(meta.name)}</div>
+        <div class="badge-card-tip">${escHtml(isEarned ? meta.desc : meta.tip)}</div>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="profile-header">
+      <div class="profile-avatar-xl" style="background:${color}">${escHtml(letter)}</div>
+      <div class="profile-header-info">
+        <div class="profile-display-name">${escHtml(p.display_name || p.username)}</div>
+        <div class="profile-username-tag">@${escHtml(p.username)}</div>
+        <div class="profile-level-badge">
+          <i class="fa fa-star" style="font-size:10px"></i>
+          Nível ${lvl} — ${escHtml(getLevelTitle(lvl))}
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat-card">
+        <div class="profile-stat-number" style="color:var(--accent)">${pts}</div>
+        <div class="profile-stat-label">Pontos</div>
+      </div>
+      <div class="profile-stat-card">
+        <div class="profile-stat-number">${p.completed_exercises || 0}</div>
+        <div class="profile-stat-label">Exercícios</div>
+      </div>
+      <div class="profile-stat-card">
+        <div class="profile-stat-number" style="color:var(--yellow)">${earned.size}</div>
+        <div class="profile-stat-label">Conquistas</div>
+      </div>
+    </div>
+
+    <div class="profile-xp-section">
+      <div class="profile-xp-label">
+        <span>XP para o próximo nível</span>
+        <span>${pts} / ${lvlNext} pts ${ptsLeft > 0 ? "(faltam " + ptsLeft + " pts)" : "✓"}</span>
+      </div>
+      <div class="profile-xp-bar">
+        <div class="profile-xp-fill" style="width:${xpPct}%"></div>
+      </div>
+    </div>
+
+    <div class="profile-badges-section">
+      <h4><i class="fa fa-medal" style="color:var(--yellow);margin-right:5px"></i>
+        Conquistas (${earned.size}/${BADGE_CATALOG.length})
+      </h4>
+      <div class="profile-badges-grid">${badgeCardsHTML}</div>
+    </div>
+
+    ${tagline ? `<div class="profile-tagline">"${escHtml(tagline)}"</div>` : ""}
+  `;
 }
