@@ -16,7 +16,7 @@ STATIC_DIR    = BASE_DIR / "static"
 DATA_DIR      = BASE_DIR / "data"
 EXERCISE_BANK_DIR  = DATA_DIR / "exercise_bank"
 EXERCISE_BATCH_DIR = EXERCISE_BANK_DIR / "batches"
-DB_PATH = BASE_DIR / "pythontrainer.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "pythontrainer.db")))
 
 # ─── Aplicação ───────────────────────────────────────────────────────────────
 DEFAULT_USERNAME = "helio"
