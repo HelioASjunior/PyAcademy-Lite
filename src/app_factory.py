@@ -6,9 +6,24 @@ from flask_login import LoginManager
 
 from course_data import MODULES, PROJECTS
 from src.auth.models import AuthUser
-from src.config import HOST, PORT, SECRET_KEY, STATIC_DIR, TEMPLATES_DIR
+from src.config import EXERCISE_BANK_DIR, HOST, PORT, SECRET_KEY, STATIC_DIR, TEMPLATES_DIR
 from src.repositories.progress_repository import get_account_by_id, init_db
 from src.web.routes import web
+
+
+def init_exercise_bank() -> None:
+    """Gera o banco de exercícios se ainda não existir no volume de dados."""
+    stats_path = EXERCISE_BANK_DIR / "stats.json"
+    if stats_path.exists():
+        return
+
+    print("Banco de exercícios não encontrado — gerando 1 000 exercícios...")
+    try:
+        from scripts.generate_exercise_bank import main as generate_main  # noqa: PLC0415
+        generate_main()
+        print("Banco de exercícios gerado com sucesso.")
+    except Exception as exc:  # noqa: BLE001
+        print(f"Aviso: falha ao gerar banco de exercícios: {exc}")
 
 
 def create_app() -> Flask:
@@ -41,6 +56,9 @@ def create_app() -> Flask:
 
     # ── Banco de dados ───────────────────────────────────────────────────────
     init_db()
+
+    # ── Banco de exercícios ──────────────────────────────────────────────────
+    init_exercise_bank()
 
     return app
 
